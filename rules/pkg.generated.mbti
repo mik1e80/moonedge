@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/rules"
+
+import {
+  "mik1e80/moonedge/model",
+}
+
+// Values
+pub fn select(@model.Event, Array[String]) -> @model.Event
+
+// Errors
+
+// Types and methods
+pub(all) enum Comparison {
+  Greater
+  GreaterEqual
+  Less
+  LessEqual
+  Equal
+  NotEqual
+}
+
+pub(all) enum Predicate {
+  Always
+  Exists(String)
+  Compare(String, Comparison, @model.Value)
+  QualityIs(@model.Quality)
+  DeviceIs(String)
+  SourceIs(@model.Source)
+  All(Array[Predicate])
+  Any(Array[Predicate])
+  Not(Predicate)
+}
+pub fn Predicate::matches(Self, @model.Event) -> Bool
+
+// Type aliases
+
+// Traits
