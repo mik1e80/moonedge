@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/transport"
+
+import {
+  "moonbitlang/async/socket",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub async fn connect(String, Int32, Int32) -> @socket.Tcp
+
+pub async fn read_exactly(@socket.Tcp, Int32, Int32) -> Bytes
+
+pub async fn write(@socket.Tcp, Bytes, Int32) -> Unit
+
+// Errors
+pub suberror TransportError {
+  InvalidLimit
+  Closed
+} derive(@debug.Debug)
+
+// Types and methods
+
+// Type aliases
+
+// Traits
