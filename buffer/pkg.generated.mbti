@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/buffer"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum Offer {
+  Accepted
+  Rejected
+  Evicted
+}
+
+pub(all) enum Overflow {
+  RejectNewest
+  DropOldest
+}
+
+pub struct Queue[T] {
+  slots : FixedArray[T?]
+  policy : Overflow
+  mut head : Int32
+  mut size : Int32
+  mut discarded : Int64
+  mut closed : Bool
+}
+pub fn[T] Queue::capacity(Self[T]) -> Int32
+pub fn[T] Queue::close(Self[T]) -> Unit
+pub fn[T] Queue::dropped(Self[T]) -> Int64
+pub fn[T] Queue::length(Self[T]) -> Int32
+pub fn[T] Queue::new(Int32, policy? : Overflow) -> Self[T] raise
+pub fn[T] Queue::offer(Self[T], T) -> Offer raise
+pub fn[T] Queue::pop(Self[T]) -> T?
+
+pub(all) struct Retry {
+  max_retries : Int32
+  initial_ms : Int32
+  maximum_ms : Int32
+}
+pub fn Retry::delay(Self, Int32) -> Int32 raise
+pub fn Retry::validate(Self) -> Unit raise
+
+// Type aliases
+
+// Traits
