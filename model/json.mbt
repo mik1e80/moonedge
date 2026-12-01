@@ -53,11 +53,7 @@ pub fn decode_values(
   payload : String,
   max_fields~ : Int32 = 256,
 ) -> Map[String, Value] raise {
-  let parsed = @json.parse(
-    payload[:],
-    max_nesting_depth=8,
-    reject_duplicate_keys=true,
-  ) catch {
+  let parsed = @json.parse(payload[:], reject_duplicate_keys=true) catch {
     _ => raise InvalidInput("invalid JSON payload")
   }
   guard parsed is Object(fields) else {

@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/examples/support"
+
+import {
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/runtime",
+  "moonbitlang/async/socket",
+}
+
+// Values
+pub async fn modbus_peer(@socket.TcpServer, messages? : Int32) -> Unit
+
+pub async fn mqtt_peer(@socket.TcpServer, messages? : Int32) -> Unit
+
+pub async fn run(String, print_events? : Bool, output_path? : String) -> (@runtime.Report, Array[@model.Event])
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,9 @@
+supported_targets = "native"
+
+import {
+  "moonbitlang/async",
+  "mik1e80/moonedge/examples/support" @demo,
+  "mik1e80/moonedge/model",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/json",
+} for "test"
