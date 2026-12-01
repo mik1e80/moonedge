@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/config"
+
+import {
+  "mik1e80/moonedge/buffer",
+  "mik1e80/moonedge/router",
+  "mik1e80/moonedge/runtime",
+}
+
+// Values
+pub fn parse(String, lookup? : (String) -> String?) -> Config raise
+
+// Errors
+
+// Types and methods
+pub struct Config {
+  jobs : Array[@runtime.Job]
+  routes : Array[@router.Route]
+  duration_ms : Int32
+  max_events_per_device : Int32
+  retry : @buffer.Retry
+}
+
+// Type aliases
+
+// Traits
