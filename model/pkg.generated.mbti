@@ -1,0 +1,72 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/model"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn decode_values(String, max_fields? : Int32) -> Map[String, Value] raise
+
+pub fn finite(Double) -> Bool
+
+// Errors
+pub suberror EdgeError {
+  InvalidInput(String)
+  Protocol(String)
+  Configuration(String)
+  Output(String)
+  Closed
+}
+
+// Types and methods
+pub(all) struct Event {
+  device_id : String
+  source : Source
+  observed_ms : Int64?
+  received_ms : Int64
+  values : Map[String, Value]
+  units : Map[String, String]
+  quality : Quality
+  sequence : Int64
+}
+pub fn Event::json(Self) -> @json.Json
+pub fn Event::new(String, Source, Int64, Map[String, Value], observed_ms? : Int64, sequence? : Int64) -> Self raise
+pub fn Event::snapshot(Self) -> Self
+
+#derive(Eq)
+pub(all) enum Quality {
+  Good
+  Invalid
+  Stale
+  Uncertain
+}
+pub fn Quality::equal(Self, Self) -> Bool
+pub fn Quality::name(Self) -> String
+pub fn Quality::not_equal(Self, Self) -> Bool
+
+#derive(Eq)
+pub(all) enum Source {
+  Mqtt
+  ModbusTcp
+  Mock
+  Custom(String)
+}
+pub fn Source::equal(Self, Self) -> Bool
+pub fn Source::name(Self) -> String
+pub fn Source::not_equal(Self, Self) -> Bool
+
+#derive(Eq)
+pub(all) enum Value {
+  Number(Double)
+  Text(String)
+  Flag(Bool)
+  Missing
+}
+pub fn Value::equal(Self, Self) -> Bool
+pub fn Value::json(Self) -> @json.Json
+pub fn Value::not_equal(Self, Self) -> Bool
+
+// Type aliases
+
+// Traits
