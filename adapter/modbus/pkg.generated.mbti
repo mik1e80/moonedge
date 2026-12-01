@@ -1,0 +1,66 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/adapter/modbus"
+
+import {
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/model",
+  "moonbitlang/async/socket",
+}
+
+// Values
+pub fn decode_field(Field, Array[Int32]) -> Double raise
+
+// Errors
+pub(all) suberror ModbusException {
+  ModbusException(Int32)
+}
+
+// Types and methods
+pub(all) struct Field {
+  name : String
+  offset : Int32
+  kind : RegisterType
+  low_word_first : Bool
+}
+
+pub struct Modbus {
+  device_id : String
+  host : String
+  port : Int32
+  request : Request
+  fields : Array[Field]
+  timeout_ms : Int32
+  interval_ms : Int32
+  mut transaction : Int32
+  mut sequence : Int64
+  mut tcp : @socket.Tcp?
+}
+pub fn Modbus::close(Self) -> Unit
+pub async fn Modbus::connect(Self) -> Unit
+pub fn Modbus::id(Self) -> String
+pub fn Modbus::new(String, String, Int32, Request, Array[Field], timeout_ms? : Int32, interval_ms? : Int32) -> Self raise
+pub async fn Modbus::next(Self) -> @model.Event?
+pub impl @adapter.Adapter for Modbus
+
+pub(all) enum RegisterType {
+  U16
+  I16
+  U32
+  I32
+  F32
+}
+
+pub(all) struct Request {
+  transaction : Int32
+  unit : Int32
+  function : Int32
+  address : Int32
+  count : Int32
+}
+pub fn Request::decode(Self, Bytes) -> Array[Int32] raise
+pub fn Request::encode(Self) -> Bytes raise
+pub fn Request::validate(Self) -> Unit raise
+
+// Type aliases
+
+// Traits
