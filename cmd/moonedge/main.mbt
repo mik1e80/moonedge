@@ -15,11 +15,7 @@ async fn main {
     if args.length() != 3 || (args[1] != "run" && args[1] != "check-config") {
       raise @model.Configuration("invalid command arguments")
     }
-    if @fs.file_size(args[2][:]) > 1048576L {
-      raise @model.Configuration("configuration exceeds 1 MiB")
-    }
-    let content = @fs.read_file(args[2][:])
-    let cfg = @config.parse(content.text(), lookup=@env.get_env_var)
+    let cfg = @config.parse(read_config(args[2]), lookup=@env.get_env_var)
     if args[1] == "check-config" {
       @stdio.stdout.write(
         "{\"valid\":true,\"devices\":\{cfg.jobs.length()},\"sinks\":\{cfg.routes.length()}}\n",
@@ -40,4 +36,26 @@ async fn main {
       @env.exit(2)
     }
   }
+}
+
+///|
+async fn read_config(path : String) -> String {
+  let file = @fs.open(path[:], mode=@fs.ReadOnly)
+  defer file.close()
+  if !(file.kind() is @fs.Regular) {
+    raise @model.Configuration("configuration must be a regular file")
+  }
+  let bytes : Array[Byte] = []
+  for ;; {
+    guard @io.Reader::read_some(file, max_len=8192) is Some(chunk) else {
+      break
+    }
+    if bytes.length() + chunk.length() > 1048576 {
+      raise @model.Configuration("configuration exceeds 1 MiB")
+    }
+    for byte in chunk {
+      bytes.push(byte)
+    }
+  }
+  @utf8.decode(Bytes::from_array(bytes))
 }

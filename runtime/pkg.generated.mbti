@@ -17,8 +17,6 @@ pub async fn run(Array[Job], Array[@router.Route], duration_ms? : Int32, max_eve
 // Errors
 
 // Types and methods
-type Counts
-
 pub(all) struct Job {
   input : &@adapter.Adapter
   source : @model.Source
