@@ -85,3 +85,54 @@ async test "Modbus adapter reads a real loopback device" {
     })
   })
 }
+
+///|
+async test "interrupted Modbus responses close the connection" {
+  for disconnect in [false, true] {
+    @async.with_timeout(5000, () => {
+      let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+      defer server.close()
+      @async.with_task_group(group => {
+        let peer_task = group.spawn(() => {
+          let (peer, _) = server.accept()
+          defer peer.close()
+          ignore(peer.read_exactly(12))
+          peer.write(b"\x00\x01\x00\x00\x00\x05\x01")
+          if !disconnect {
+            assert_eq(peer.read_some(max_len=1), None)
+          }
+        })
+        let input = @modbus.Modbus::new(
+          "interrupted",
+          "127.0.0.1",
+          server.addr.port(),
+          { transaction: 1, unit: 1, function: 3, address: 0, count: 1, },
+          [
+            {
+              name: "temperature",
+              offset: 0,
+              kind: @modbus.U16,
+              low_word_first: false,
+            },
+          ],
+          timeout_ms=300,
+        )
+        defer input.close()
+        input.connect()
+        try input.next() catch {
+          @async.TimeoutError => assert_false(disconnect)
+          _ => assert_true(disconnect)
+        } noraise {
+          _ => fail("truncated response produced an event")
+        }
+        try input.next() catch {
+          @model.Closed => ()
+          e => raise e
+        } noraise {
+          _ => fail("partial response left the connection usable")
+        }
+        peer_task.wait()
+      })
+    })
+  }
+}

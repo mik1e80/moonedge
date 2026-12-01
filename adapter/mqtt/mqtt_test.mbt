@@ -1,5 +1,5 @@
 ///|
-async test "MQTT adapter receives broker data and enforces frame limit" {
+async test "MQTT preserves repeated readings and enforces frame limit" {
   @async.with_timeout(3000, () => {
     let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
     defer server.close()
@@ -20,8 +20,9 @@ async test "MQTT adapter receives broker data and enforces frame limit" {
             },
           )
         }
-        // t -> {"v":0}, then a declared length exceeding 64 bytes.
-        peer.write(b"\x30\x0a\x00\x01t{\"v\":0}\x30\x7f")
+        // Two independent QoS0 readings have identical payloads.
+        let reading = b"\x30\x0a\x00\x01t{\"v\":0}"
+        peer.write(reading + reading + b"\x30\x7f")
       })
       let input = @mqtt.Mqtt::new(
         "m",
@@ -35,6 +36,9 @@ async test "MQTT adapter receives broker data and enforces frame limit" {
       let event = input.next().unwrap()
       assert_true(event.values["v"] == @model.Number(0.0))
       assert_true(event.source == @model.Mqtt)
+      let repeated = input.next().unwrap()
+      assert_true(repeated.values["v"] == @model.Number(0.0))
+      assert_eq(repeated.sequence, event.sequence + 1L)
       try input.next() catch {
         @model.Protocol(_) => ()
         e => raise e

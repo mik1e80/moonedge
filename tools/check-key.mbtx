@@ -15,6 +15,7 @@ async fn main {
     ["test", "adapter/mqtt/mqtt_test.mbt", "--target", "native"],
     ["test", "adapter/mqtt/rejection_test.mbt", "--target", "native"],
     ["test", "adapter/modbus/boundary_test.mbt", "--target", "native"],
+    ["test", "adapter/modbus/modbus_test.mbt", "--target", "native", "--filter", "interrupted Modbus responses close the connection"],
     ["test", "router/router_test.mbt", "--target", "native"],
     ["test", "config/config_test.mbt", "--target", "native"],
     ["test", "integration/gateway_test.mbt", "--target", "native"],
