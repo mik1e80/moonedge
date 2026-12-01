@@ -1,0 +1,28 @@
+----
+import {
+  "moonbitlang/async@0.22.5",
+  "moonbitlang/async@0.22.5/shell",
+}
+----
+
+async fn main {
+  // Deliberately bounded checks; do not replace these with an unfiltered suite.
+  let commands = [
+    ["version", "--all"],
+    ["check", "--target", "native", "--deny-warn"],
+    ["fmt", "--check"],
+    ["build", "--target", "native"],
+    ["test", "adapter/mqtt/mqtt_test.mbt", "--target", "native"],
+    ["test", "adapter/modbus/boundary_test.mbt", "--target", "native"],
+    ["test", "router/router_test.mbt", "--target", "native"],
+    ["test", "config/config_test.mbt", "--target", "native"],
+    ["test", "integration/gateway_test.mbt", "--target", "native"],
+    ["test", "integration/recovery_test.mbt", "--target", "native"],
+    ["run", "cmd/moonedge", "--target", "native", "--", "check-config", "examples/config/basic.json"],
+    ["run", "examples/multi_protocol", "--target", "native"],
+  ]
+  for args in commands {
+    println("moon " + args.join(" "))
+    @shell.Cmd("moon", args).run(timeout_ms=120000)
+  }
+}

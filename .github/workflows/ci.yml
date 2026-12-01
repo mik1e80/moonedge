@@ -1,0 +1,19 @@
+name: MoonEdge focused native checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hustcer/setup-moonbit@v1.22
+        with:
+          version: latest
+      - name: Resolve pinned dependencies
+        run: moon update
+      - name: Run focused verification
+        run: moon run tools/check-key.mbtx
