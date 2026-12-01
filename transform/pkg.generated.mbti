@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/transform"
+
+import {
+  "mik1e80/moonedge/model",
+}
+
+// Values
+pub fn apply(@model.Event, Array[Mapping], keep_unmapped? : Bool) -> @model.Event raise
+
+pub fn numeric(@model.Value) -> Double raise
+
+// Errors
+
+// Types and methods
+pub(all) enum Conversion {
+  Numeric
+  Integer
+  Stringify
+  Boolean
+  Identity
+}
+
+pub(all) struct Mapping {
+  from : String
+  to : String
+  conversion : Conversion
+  scale : Double
+  offset : Double
+  unit : String?
+}
+
+// Type aliases
+
+// Traits
