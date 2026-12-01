@@ -10,6 +10,7 @@ pub struct Mqtt {
   mut tcp : @socket.Tcp?
   mut core : @mqttcore.ClientCore?
   mut sequence : Int64
+  pending : @buffer.Queue[@model.Event]
 }
 
 ///|
@@ -54,6 +55,7 @@ pub fn Mqtt::new(
     tcp: None,
     core: None,
     sequence: 0L,
+    pending: @buffer.Queue::new(64),
   }
 }
 
@@ -67,29 +69,7 @@ async fn packet(
 ) -> Array[Int32] {
   @async.with_timeout(timeout_ms, () => {
     let header = tcp.read_exactly(1)
-    let bytes : Array[Int32] = [header[0].to_int()]
-    let mut remaining = 0
-    let mut multiplier = 1
-    for index in 0..<4 {
-      let byte = tcp.read_exactly(1)[0].to_int()
-      bytes.push(byte)
-      remaining += (byte & 127) * multiplier
-      if remaining + bytes.length() > max_frame {
-        raise @model.Protocol("MQTT frame limit")
-      }
-      if byte < 128 {
-        let body = tcp.read_exactly(remaining)
-        for b in body {
-          bytes.push(b.to_int())
-        }
-        return bytes
-      }
-      if index == 3 {
-        raise @model.Protocol("invalid MQTT remaining length")
-      }
-      multiplier *= 128
-    }
-    raise @model.Protocol("invalid MQTT packet")
+    read_after_header(tcp, header[0].to_int(), timeout_ms, max_frame)
   })
 }
 
@@ -136,6 +116,9 @@ pub impl @adapter.Adapter for Mqtt with fn close(self) {
   }
   self.tcp = None
   self.core = None
+  while self.pending.pop() is Some(_) {
+    ()
+  }
 }
 
 ///|
@@ -161,20 +144,32 @@ pub impl @adapter.Adapter for Mqtt with fn connect(self) {
     @mqttproto.encode_subscribe(@mqttproto.SubscribePacket::new(1, subs)),
     self.timeout_ms,
   )
-  let (acks, _) = core.feed(packet(tcp, self.timeout_ms, self.max_frame))
-  check_events(acks)
-  if acks.length() != 1 {
-    raise @model.Protocol("MQTT expected SUBACK")
-  }
-  match acks[0] {
-    @mqttcore.CoreEvent::SubackReceived(ack) =>
-      if ack.packet_id != 1 ||
-        ack.codes().length() != 1 ||
-        !(ack.codes()[0] is @mqttproto.SubAckCode::Success0) {
-        raise @model.Protocol("MQTT subscription rejected or wrong QoS")
+  @async.with_timeout(self.timeout_ms, () => {
+    for ;; {
+      let (acks, outgoing) = core.feed(
+        packet(tcp, self.timeout_ms, self.max_frame),
+      )
+      check_events(acks)
+      send(tcp, outgoing, self.timeout_ms)
+      for ack_event in acks {
+        match ack_event {
+          @mqttcore.CoreEvent::SubackReceived(ack) => {
+            if ack.packet_id != 1 ||
+              ack.codes().length() != 1 ||
+              !(ack.codes()[0] is @mqttproto.SubAckCode::Success0) {
+              raise @model.Protocol("MQTT subscription rejected or wrong QoS")
+            }
+            return
+          }
+          @mqttcore.CoreEvent::PublishReceived(p) =>
+            if self.pending.offer(self.decode(p)) is @buffer.Rejected {
+              raise @model.Protocol("MQTT pre-SUBACK buffer full")
+            }
+          _ => raise @model.Protocol("MQTT expected SUBACK")
+        }
       }
-    _ => raise @model.Protocol("MQTT expected SUBACK")
-  }
+    }
+  })
   self.core = Some(core)
 }
 
@@ -184,6 +179,9 @@ pub impl @adapter.Adapter for Mqtt with fn next(self) {
     raise @model.Closed
   }
   errdefer self.close()
+  if self.pending.pop() is Some(event) {
+    return Some(event)
+  }
   for ;; {
     // Idle timeout closes/reconnects; keepalive is actively driven with PINGREQ.
     // Peek by reading exactly the first byte; only an empty idle read is cancelled.
@@ -199,6 +197,9 @@ pub impl @adapter.Adapter for Mqtt with fn next(self) {
           self.max_frame,
         )
       None => {
+        if core.pending_pings() > 0 {
+          raise @model.Protocol("MQTT heartbeat timeout")
+        }
         send(tcp, core.pingreq(), self.timeout_ms)
         packet(tcp, self.timeout_ms, self.max_frame)
       }
@@ -207,23 +208,7 @@ pub impl @adapter.Adapter for Mqtt with fn next(self) {
     check_events(events)
     for event in events {
       if event is @mqttcore.CoreEvent::PublishReceived(p) {
-        if !(p.qos is @mqttproto.QoS::AtMostOnce) ||
-          !@mqttproto.topic_matches(self.topic, p.topic) {
-          raise @model.Protocol("unexpected MQTT topic or QoS")
-        }
-        let text = match
-          @mqttproto.utf8_decode(p.payload, 0, p.payload.length()) {
-          Ok(s) => s
-          Err(_) => raise @model.InvalidInput("MQTT payload must be UTF-8")
-        }
-        self.sequence += 1L
-        let event = @model.Event::new(
-          self.device_id,
-          @model.Mqtt,
-          @async.now(),
-          @model.decode_values(text),
-          sequence=self.sequence,
-        )
+        let event = self.decode(p)
         send(tcp, outgoing, self.timeout_ms)
         return Some(event)
       }
@@ -231,6 +216,29 @@ pub impl @adapter.Adapter for Mqtt with fn next(self) {
     send(tcp, outgoing, self.timeout_ms)
     // A heartbeat is progress but no data. next can be called again by runtime.
   }
+}
+
+///|
+fn Mqtt::decode(
+  self : Mqtt,
+  p : @mqttproto.PublishPacket,
+) -> @model.Event raise {
+  if !(p.qos is @mqttproto.QoS::AtMostOnce) ||
+    !@mqttproto.topic_matches(self.topic, p.topic) {
+    raise @model.Protocol("unexpected MQTT topic or QoS")
+  }
+  let text = match @mqttproto.utf8_decode(p.payload, 0, p.payload.length()) {
+    Ok(s) => s
+    Err(_) => raise @model.InvalidInput("MQTT payload must be UTF-8")
+  }
+  self.sequence += 1L
+  @model.Event::new(
+    self.device_id,
+    @model.Mqtt,
+    @async.now(),
+    @model.decode_values(text),
+    sequence=self.sequence,
+  )
 }
 
 ///|

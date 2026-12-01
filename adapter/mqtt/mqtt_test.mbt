@@ -44,3 +44,32 @@ async test "MQTT adapter receives broker data and enforces frame limit" {
     })
   })
 }
+
+///|
+async test "MQTT accepts retained publish before SUBACK" {
+  @async.with_timeout(3000, () => {
+    let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+    defer server.close()
+    @async.with_task_group(group => {
+      group.spawn_bg(() => {
+        let (peer, _) = server.accept()
+        defer peer.close()
+        let connect = peer.read_exactly(2)
+        ignore(peer.read_exactly(connect[1].to_int()))
+        peer.write(b"\x20\x02\x00\x00")
+        let sub = peer.read_exactly(2)
+        ignore(peer.read_exactly(sub[1].to_int()))
+        peer.write(b"\x31\x0a\x00\x01t{\"v\":1}\x90\x03\x00\x01\x00")
+      })
+      let input = @mqtt.Mqtt::new(
+        "retained",
+        "127.0.0.1",
+        server.addr.port(),
+        "t",
+      )
+      defer input.close()
+      input.connect()
+      assert_true(input.next().unwrap().values["v"] == @model.Number(1.0))
+    })
+  })
+}

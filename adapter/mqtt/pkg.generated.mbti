@@ -5,6 +5,7 @@ import {
   "Duckweed/moon-mqtt/core",
   "Duckweed/moon-mqtt/protocol",
   "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/buffer",
   "mik1e80/moonedge/model",
   "moonbitlang/async/socket",
 }
@@ -25,6 +26,7 @@ pub struct Mqtt {
   mut tcp : @socket.Tcp?
   mut core : @core.ClientCore?
   mut sequence : Int64
+  pending : @buffer.Queue[@model.Event]
 }
 pub fn Mqtt::close(Self) -> Unit
 pub async fn Mqtt::connect(Self) -> Unit

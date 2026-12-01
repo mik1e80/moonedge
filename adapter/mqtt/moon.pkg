@@ -2,6 +2,7 @@ supported_targets = "native"
 
 import {
   "mik1e80/moonedge/model",
+  "mik1e80/moonedge/buffer",
   "mik1e80/moonedge/adapter",
   "mik1e80/moonedge/transport",
   "moonbitlang/async",
