@@ -1,0 +1,36 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/validation"
+
+import {
+  "mik1e80/moonedge/model",
+}
+
+// Values
+pub fn validate(@model.Event, Array[Constraint], now_ms? : Int64, max_age_ms? : Int64) -> (@model.Event, Array[Issue]) raise
+
+// Errors
+
+// Types and methods
+pub(all) struct Constraint {
+  field : String
+  required : Bool
+  expected : Expected
+  minimum : Double?
+  maximum : Double?
+}
+
+pub(all) enum Expected {
+  Any
+  Numeric
+  Textual
+  Boolean
+}
+
+pub(all) struct Issue {
+  field : String
+  reason : String
+}
+
+// Type aliases
+
+// Traits
