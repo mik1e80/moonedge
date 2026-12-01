@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/adapter/mqtt"
+
+import {
+  "Duckweed/moon-mqtt/core",
+  "Duckweed/moon-mqtt/protocol",
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/model",
+  "moonbitlang/async/socket",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Mqtt {
+  device_id : String
+  host : String
+  port : Int32
+  topic : String
+  timeout_ms : Int32
+  max_frame : Int32
+  opts : @protocol.ConnectPacket
+  mut tcp : @socket.Tcp?
+  mut core : @core.ClientCore?
+  mut sequence : Int64
+}
+pub fn Mqtt::close(Self) -> Unit
+pub async fn Mqtt::connect(Self) -> Unit
+pub fn Mqtt::id(Self) -> String
+pub fn Mqtt::new(String, String, Int32, String, timeout_ms? : Int32, max_frame? : Int32, username? : String, password? : String) -> Self raise
+pub async fn Mqtt::next(Self) -> @model.Event?
+pub impl @adapter.Adapter for Mqtt
+
+// Type aliases
+
+// Traits

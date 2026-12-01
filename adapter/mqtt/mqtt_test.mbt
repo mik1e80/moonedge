@@ -1,0 +1,46 @@
+///|
+async test "MQTT adapter receives broker data and enforces frame limit" {
+  @async.with_timeout(3000, () => {
+    let server = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+    defer server.close()
+    @async.with_task_group(group => {
+      group.spawn_bg(() => {
+        let (peer, _) = server.accept()
+        defer peer.close()
+        // Parse only packet boundaries, independently of the production core.
+        for expected in [16, 130] {
+          let head = peer.read_exactly(2)
+          assert_eq(head[0].to_int(), expected)
+          ignore(peer.read_exactly(head[1].to_int()))
+          peer.write(
+            if expected == 16 {
+              b"\x20\x02\x00\x00"
+            } else {
+              b"\x90\x03\x00\x01\x00"
+            },
+          )
+        }
+        // t -> {"v":0}, then a declared length exceeding 64 bytes.
+        peer.write(b"\x30\x0a\x00\x01t{\"v\":0}\x30\x7f")
+      })
+      let input = @mqtt.Mqtt::new(
+        "m",
+        "127.0.0.1",
+        server.addr.port(),
+        "t",
+        max_frame=64,
+      )
+      defer input.close()
+      input.connect()
+      let event = input.next().unwrap()
+      assert_true(event.values["v"] == @model.Number(0.0))
+      assert_true(event.source == @model.Mqtt)
+      try input.next() catch {
+        @model.Protocol(_) => ()
+        e => raise e
+      } noraise {
+        _ => fail("oversized MQTT frame accepted")
+      }
+    })
+  })
+}

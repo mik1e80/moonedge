@@ -1,0 +1,11 @@
+supported_targets = "native"
+
+import {
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/transport",
+  "moonbitlang/async",
+  "moonbitlang/async/socket",
+  "Duckweed/moon-mqtt/core" @mqttcore,
+  "Duckweed/moon-mqtt/protocol" @mqttproto,
+}
