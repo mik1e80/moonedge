@@ -17,12 +17,15 @@
 | CI | .github/workflows/ci.yml, tools/check-key.mbtx |
 | API / architecture / security | docs, generated interfaces, SECURITY.md |
 | Proposal and provenance | docs/proposal.md, development-log.md, third_party |
+| Development issues | [Issues #1–#12](https://github.com/mik1e80/moonedge/issues?q=is%3Aissue) record scope, acceptance criteria and evidence |
+| Continuous operation check | 120-second native Modbus loopback run with 1106 events delivered and peer disconnect observed |
+| Registry package preparation | Local package verified. [Release tracking issue #12](https://github.com/mik1e80/moonedge/issues/12) records the publication blocker |
 
 Further items retained from the plan, not silently marked complete:
 
 - Mooncakes publication requires registry authentication (`moon login`).
-- Long soak/resource-leak and sustained network throughput tests were not run;
-  this task intentionally uses only necessary key checks.
+- The 120-second run checks delivery and socket cleanup. Longer resource-leak
+  and sustained throughput measurements remain outside the focused evidence.
 - Real industrial hardware and additional independent Modbus implementations
   remain validation extensions beyond the original loopback device.
 - Optional offline spool, discovery, extra protocols and video are future work.
