@@ -11,7 +11,7 @@ pub fn decode_values(String, max_fields? : Int32) -> Map[String, Value] raise
 pub fn finite(Double) -> Bool
 
 // Errors
-pub suberror EdgeError {
+pub(all) suberror EdgeError {
   InvalidInput(String)
   Protocol(String)
   Configuration(String)

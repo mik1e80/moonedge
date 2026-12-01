@@ -49,7 +49,7 @@ pub(all) struct Event {
 }
 
 ///|
-pub suberror EdgeError {
+pub(all) suberror EdgeError {
   InvalidInput(String)
   Protocol(String)
   Configuration(String)

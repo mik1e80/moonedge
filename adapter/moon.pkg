@@ -1,0 +1,4 @@
+import {
+  "mik1e80/moonedge/model",
+  "moonbitlang/async",
+}

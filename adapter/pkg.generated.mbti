@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/adapter"
+
+import {
+  "mik1e80/moonedge/model",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct Device {
+  id : String
+  protocol : @model.Source
+  mut status : Status
+  mut received : Int64
+  mut errors : Int64
+}
+
+pub struct Mock {
+  device_id : String
+  count : Int32
+  interval_ms : Int32
+  mut position : Int32
+  mut connected : Bool
+}
+pub fn Mock::new(String, count? : Int32, interval_ms? : Int32) -> Self raise
+pub impl Adapter for Mock
+
+pub struct Registry {
+  devices : Map[String, Device]
+}
+pub fn Registry::get(Self, String) -> Device?
+pub fn Registry::new() -> Self
+pub fn Registry::register(Self, String, @model.Source) -> Unit raise
+pub fn Registry::update(Self, String, Status, received? : Bool, failed? : Bool) -> Unit raise
+
+#derive(Eq)
+pub(all) enum Status {
+  Registered
+  Connecting
+  Online
+  Backoff
+  Exhausted
+  Stopped
+}
+pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::not_equal(Self, Self) -> Bool
+
+// Type aliases
+
+// Traits
+pub(open) trait Adapter {
+  fn id(Self) -> String
+  async fn connect(Self) -> Unit
+  async fn next(Self) -> @model.Event?
+  fn close(Self) -> Unit
+}
