@@ -1,8 +1,7 @@
 ///|
 pub suberror TransportError {
   InvalidLimit
-  Closed
-} derive(Debug)
+}
 
 ///|
 /// Every connect/read/write has a deadline. A timed-out transaction must close
