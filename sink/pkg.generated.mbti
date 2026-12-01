@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/sink"
+
+import {
+  "mik1e80/moonedge/model",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Console {
+}
+pub fn Console::new() -> Self
+pub impl Sink for Console
+
+pub struct JsonLines {
+  path : String
+}
+pub fn JsonLines::new(String) -> Self raise
+pub impl Sink for JsonLines
+
+pub struct Memory {
+  events : Array[@model.Event]
+  capacity : Int32
+}
+pub fn Memory::new(capacity? : Int32) -> Self raise
+pub fn Memory::snapshot(Self) -> Array[@model.Event]
+pub impl Sink for Memory
+
+// Type aliases
+
+// Traits
+pub(open) trait Sink {
+  async fn write(Self, @model.Event) -> Unit
+  fn close(Self) -> Unit
+}

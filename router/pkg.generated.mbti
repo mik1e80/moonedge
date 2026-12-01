@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/router"
+
+import {
+  "mik1e80/moonedge/buffer",
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/rules",
+  "mik1e80/moonedge/sink",
+  "moonbitlang/async/cond_var",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Route {
+  name : String
+  predicate : @rules.Predicate
+  destination : &@sink.Sink
+  queue : @buffer.Queue[@model.Event]
+  retry : @buffer.Retry
+  timeout_ms : Int32
+  wake : @cond_var.Cond
+  counters : Stats
+  mut closing : Bool
+  mut started : Bool
+}
+pub fn Route::finish(Self) -> Unit
+pub fn Route::name(Self) -> String
+pub fn Route::new(String, &@sink.Sink, predicate? : @rules.Predicate, capacity? : Int32, overflow? : @buffer.Overflow, retry? : @buffer.Retry, timeout_ms? : Int32) -> Self raise
+pub fn Route::offer(Self, @model.Event) -> Unit raise
+pub fn Route::pending(Self) -> Int32
+pub async fn Route::run(Self) -> Unit
+pub fn Route::stats(Self) -> Stats
+
+pub(all) struct Stats {
+  mut matched : Int64
+  mut delivered : Int64
+  mut failed : Int64
+  mut retried : Int64
+  mut dropped : Int64
+}
+
+// Type aliases
+
+// Traits
