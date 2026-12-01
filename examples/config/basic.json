@@ -1,0 +1,5 @@
+{
+  "duration_ms": 3000,
+  "devices": [{"id": "sensor", "protocol": "mock", "count": 5, "interval_ms": 10}],
+  "sinks": [{"name": "stdout", "type": "console", "capacity": 16}]
+}

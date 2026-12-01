@@ -1,0 +1,9 @@
+{
+  "duration_ms": 30000,
+  "max_events_per_device": 3,
+  "devices": [{"id": "modbus-sensor", "protocol": "modbus_tcp", "host": "127.0.0.1", "port": 1502,
+    "unit": 1, "function": 3, "address": 0, "count": 1, "interval_ms": 100,
+    "fields": [{"name": "temperature", "offset": 0, "type": "u16"}],
+    "pipeline": {"mappings": [{"from": "temperature", "to": "temperature", "scale": 0.1, "unit": "C"}]}}],
+  "sinks": [{"name": "stdout", "type": "console"}]
+}

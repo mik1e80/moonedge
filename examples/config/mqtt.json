@@ -1,0 +1,8 @@
+{
+  "duration_ms": 30000,
+  "max_events_per_device": 3,
+  "devices": [{"id": "mqtt-sensor", "protocol": "mqtt", "host": "127.0.0.1", "port": 1883,
+    "topic": "sensors/environment", "max_frame": 4096,
+    "pipeline": {"constraints": [{"field": "temperature", "required": true, "type": "numeric", "min": -50, "max": 150}]}}],
+  "sinks": [{"name": "stdout", "type": "console"}]
+}

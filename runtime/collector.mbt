@@ -15,7 +15,7 @@ pub(all) struct Report {
 }
 
 ///|
-struct Counts {
+priv struct Counts {
   mut processed : Int64
   mut filtered : Int64
   mut errors : Int64

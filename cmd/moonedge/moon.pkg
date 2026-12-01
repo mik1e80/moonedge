@@ -1,0 +1,13 @@
+supported_targets = "native"
+
+import {
+  "mik1e80/moonedge/config",
+  "mik1e80/moonedge/runtime",
+  "mik1e80/moonedge/diagnostics",
+  "mik1e80/moonedge/model",
+  "moonbitlang/core/env",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/stdio",
+}
+
+pkgtype(kind: "executable")
