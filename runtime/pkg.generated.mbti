@@ -1,0 +1,52 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/runtime"
+
+import {
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/buffer",
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/router",
+  "mik1e80/moonedge/rules",
+  "mik1e80/moonedge/transform",
+  "mik1e80/moonedge/validation",
+}
+
+// Values
+pub async fn run(Array[Job], Array[@router.Route], duration_ms? : Int32, max_events_per_device? : Int32, retry? : @buffer.Retry) -> Report
+
+// Errors
+
+// Types and methods
+type Counts
+
+pub(all) struct Job {
+  input : &@adapter.Adapter
+  source : @model.Source
+  processor : &Processor
+}
+
+pub struct Pipeline {
+  mappings : Array[@transform.Mapping]
+  constraints : Array[@validation.Constraint]
+  filter : @rules.Predicate
+  fields : Array[String]?
+  reject_invalid : Bool
+  max_age_ms : Int64?
+}
+pub fn Pipeline::new(mappings? : Array[@transform.Mapping], constraints? : Array[@validation.Constraint], filter? : @rules.Predicate, fields? : Array[String], reject_invalid? : Bool, max_age_ms? : Int64) -> Self
+pub impl Processor for Pipeline
+
+pub(all) struct Report {
+  devices : Array[@adapter.Device]
+  routes : Map[String, @router.Stats]
+  processed : Int64
+  filtered : Int64
+  processing_errors : Int64
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Processor {
+  fn process(Self, @model.Event) -> @model.Event? raise
+}

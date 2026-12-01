@@ -1,0 +1,16 @@
+supported_targets = "native"
+
+import {
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/transform",
+  "mik1e80/moonedge/validation",
+  "mik1e80/moonedge/rules",
+  "mik1e80/moonedge/router",
+  "mik1e80/moonedge/buffer",
+  "moonbitlang/async",
+}
+
+import {
+  "mik1e80/moonedge/sink",
+} for "test"
