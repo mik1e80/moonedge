@@ -15,6 +15,7 @@ Only focused tests and necessary checks were run, as requested. No unfiltered
 | `moon test model --target native` | 2 zero/missing/invalid payload cases passed |
 | `moon test adapter/adapter_test.mbt --target native` | lifecycle/registry isolation passed |
 | `moon test adapter/mqtt/mqtt_test.mbt --target native` | bounded frame and pre-SUBACK retained delivery passed |
+| `moon test adapter/mqtt/rejection_test.mbt --target native` | invalid topics, refused connection/subscription, wrong SUBACK, malformed lengths and payloads passed |
 | `moon test adapter/modbus/modbus_test.mbt --target native` | codec boundaries and live loopback collection passed |
 | `moon test adapter/modbus/boundary_test.mbt --target native` | truncated/mutated headers, FC04 and non-finite float rejection passed |
 | `moon test transform --target native` | mapping, scaling and missing data passed |
@@ -30,6 +31,8 @@ Only focused tests and necessary checks were run, as requested. No unfiltered
 | multi-protocol example | 3 MQTT + 3 Modbus events; both memory and console delivered 6 |
 | Independent MQTT broker | Aedes CLI 1.0.2, loopback TCP 18884, native subscriber received published 25.6 |
 | `moon check --target native --deny-warn` | passed |
+| `moon run tools/check-key.mbtx` | selected checks, native build, integration and demo passed locally |
+| GitHub Actions Ubuntu native | [initial focused CI passed](https://github.com/mik1e80/moonedge/actions/runs/46607112796); latest revision tracked in Actions |
 
 Independent broker reproduction (two terminals):
 

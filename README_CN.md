@@ -1,0 +1,73 @@
+# MoonEdge
+
+MoonBit 原生的边缘设备只读采集、数据标准化、校验、规则和可靠路由框架。
+MQTT 与 Modbus TCP 数据使用同一套事件模型。应用实现、协议集成、测试、
+示例和自动化均使用 MoonBit；复用生态 MQTT 协议核心与异步网络运行时。
+
+## 快速开始
+
+需要 MoonBit `1.0.0-rc1+3c0520448` 或兼容新版，以及 Native C 编译器。
+Windows 可使用配置好 C++ 工具的 Visual Studio，Linux 可使用 GCC/Clang。
+旧版 0.10.17 无法编译当前 MQTT 依赖。首次解析依赖需要联网。
+
+```text
+git clone https://github.com/mik1e80/moonedge.git
+cd moonedge
+moon update
+moon run examples/mqtt_sensor --target native
+moon run examples/modbus_sensor --target native
+moon run examples/multi_protocol --target native
+```
+
+三个示例自动启动本机临时端口上的协议对端，不需要硬件或额外服务。
+融合示例验证 MQTT 三条与 Modbus 三条数据经过转换、校验和规则后，
+成功进入独立输出队列。示例对端仅用于验证报文交互，不是完整 Broker。
+独立 Aedes Broker 兼容性验证命令见[测试证据](docs/verification.md)。
+
+## 配置运行
+
+```text
+moon run cmd/moonedge --target native -- check-config examples/config/basic.json
+moon run cmd/moonedge --target native -- run examples/config/basic.json
+```
+
+`check-config` 在连接设备前验证配置；`run` 启动采集。
+标准输出用于事件，标准错误用于最终统计或脱敏错误分类。
+配置 `duration_ms` 到期后关闭采集连接并排空已接受的输出队列；
+默认运行 30 秒，最长单次 24 小时。Ctrl+C 会触发资源清理，取消过程中的
+排队数据不保证投递。输出文件父目录应预先建立。
+
+对接外部服务可参考 `examples/config/mqtt.json` 和 `modbus.json`。
+MQTT 载荷是扁平 JSON 标量对象；设备时间未知时保持 `observed_ms=null`。
+网关接收时间和序号使用 JSON 十进制字符串，避免跨语言整数精度损失。
+MQTT 账号密码通过 `username_env`、`password_env` 引用环境变量。
+
+## 已实现能力
+
+- MQTT 3.1.1 QoS0 订阅、心跳、重连重订阅、最大帧限制及提前到达的保留消息。
+- Modbus TCP FC03/04 只读采集，事务/协议/单元标识、长度与异常响应校验。
+- U16/I16/U32/I32/F32 寄存器映射、字序配置、非有限数值拒绝。
+- 统一事件、质量状态、字段映射、类型转换、单位缩放、范围和时效校验。
+- 比较、逻辑组合、字段投影、多目标条件路由。
+- 设备并发与故障隔离、设备级有限重连预算、输出级有界缓冲和有限退避重试。
+- 控制台、JSON Lines、自定义 Adapter/Processor/Sink 和运行统计。
+
+## 验证与边界
+
+```text
+moon run tools/check-key.mbtx
+moon run benchmarks/pipeline --target native --release
+```
+
+仅运行关键部分的必要测试，不运行全量测试。
+已验证双协议 JSONL 输出、真实独立 MQTT Broker、100 设备并发、断线重连、
+输出失败隔离、期限退出和畸形报文。实际命令、结果及未测项目见
+[verification.md](docs/verification.md)。
+
+首版不提供 TLS、持久化离线缓存、MQTT QoS1/2 接入、设备写控制、数据库、
+Broker 或 Exactly-once 保证。溢出/重试耗尽可能丢数据，输出重试可能重复。
+尚未做长时间稳定性测试或真实工业硬件验证；Mooncakes 发布需要先完成账号登录。
+
+[架构](docs/architecture.md) · [配置](docs/configuration.md) ·
+[接口与扩展](docs/api-reference.md) · [交付追踪](docs/delivery-tracker.md) ·
+[项目申报书](docs/proposal.md)。开源许可证 Apache-2.0。
