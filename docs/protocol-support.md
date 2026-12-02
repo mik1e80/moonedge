@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | MQTT 3.1.1 | Native async TCP, QoS0 subscription, wildcard filter, clean session, username/password, retained payloads, keepalive, reconnect/resubscribe | No TLS, QoS1/2 ingestion, durable session, broker or publishing adapter |
 | Modbus TCP | FC03 holding / FC04 input registers, unit 0..255, address 0..65535, quantity 1..125, transaction correlation | No writes, coils, RTU, pipelining or Modbus Security |
+| CoAP | Read-only GET to a configured unicast IPv4 endpoint, asynchronous UDP, confirmable and separate responses, JSON Content-Format 50 | No DTLS, Observe, blockwise transfer, query parameters or message retransmission |
 | Mock | Deterministic finite temperature sequence with interval | Test/example data only |
 
 MQTT frame size includes fixed header and body (32..65536 bytes). Payload must
@@ -30,6 +31,15 @@ Float NaN/Infinity are rejected as individual readings on the same connection.
 Address numbers are zero-based wire addresses,
 not human-facing 40001-style register notation.
 
+CoAP sends one confirmable GET per poll. It accepts a matching piggybacked
+response or a separate response, acknowledging confirmable responses.
+Datagrams are capped at 1152 bytes. Poll timeouts close the socket and use
+the normal runtime reconnect budget. Invalid JSON counts as a rejected
+reading without closing the socket. Run the gateway against a configured
+device with `moon run cmd/moonedge --target native -- run examples/config/coap.json`
+after adjusting the example endpoint and resource path.
+
 References: [OASIS MQTT 3.1.1](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html),
-[Modbus specifications](https://www.modbus.org/modbus-specifications).
+[Modbus specifications](https://www.modbus.org/modbus-specifications),
+and [CoAP RFC 7252](https://www.rfc-editor.org/rfc/rfc7252).
 No specification documents or third-party test datasets are redistributed.

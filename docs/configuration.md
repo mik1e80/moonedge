@@ -34,6 +34,9 @@ Common keys: `id`, `protocol`, `pipeline`. IDs use letters/digits/dot/dash/under
   `count` (1), `timeout_ms` (3000), `interval_ms` (1000) and nonempty `fields`.
   Each field has `name`, `offset` (register offset within the requested span),
   `type` (`u16/i16/u32/i32/f32`) and `low_word_first` (false).
+- CoAP (`coap`): `host`, `port` (5683), `path` (for example `/sensors/t`),
+  `timeout_ms` (3000), and `interval_ms` (1000, accepts 5..60000). The
+  resource must return a flat JSON object with Content-Format 50.
 
 The sample Modbus configuration uses port 1502 to avoid privileged-port setup.
 Human register 40001 generally corresponds to wire address 0; consult the device

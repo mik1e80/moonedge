@@ -1,0 +1,10 @@
+supported_targets = "native"
+
+import {
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/adapter",
+  "moonbitlang/async",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+}

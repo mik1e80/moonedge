@@ -22,6 +22,7 @@ fn service_name(protocol : String) -> @dnsname.DnsName raise {
     match protocol {
       "mqtt" => "_mqtt._tcp.local."
       "modbus_tcp" => "_modbus._tcp.local."
+      "coap" => "_coap._udp.local."
       _ => raise @model.Configuration("unknown discovery protocol")
     },
   )

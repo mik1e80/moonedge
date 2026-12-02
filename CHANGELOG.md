@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Discover advertised MQTT and Modbus TCP endpoints with local DNS-SD.
+- Collect JSON telemetry over read-only CoAP GET and browse advertised CoAP services.
 
 - Add opt-in bounded disk buffering and ordered CLI replay for JSON Lines outputs.
 

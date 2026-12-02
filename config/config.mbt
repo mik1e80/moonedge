@@ -36,7 +36,7 @@ pub fn parse(
     let d = object(value, [
       "id", "protocol", "host", "port", "topic", "timeout_ms", "max_frame", "username_env",
       "password_env", "unit", "function", "address", "count", "interval_ms", "fields",
-      "pipeline", "keep_alive_s",
+      "pipeline", "keep_alive_s", "path",
     ])
     let id = text(d, "id")
     identifier(id)
@@ -108,6 +108,17 @@ pub fn parse(
           interval_ms=integer(d, "interval_ms", 1000, 1, 60000),
         )
         (input, @model.ModbusTcp)
+      }
+      "coap" => {
+        let input : &@adapter.Adapter = @coap.Coap::new(
+          id,
+          text(d, "host"),
+          integer(d, "port", 5683, 1, 65535),
+          text(d, "path"),
+          timeout_ms~,
+          interval_ms=integer(d, "interval_ms", 1000, 5, 60000),
+        )
+        (input, @model.Coap)
       }
       _ => raise @model.Configuration("unknown device protocol")
     }

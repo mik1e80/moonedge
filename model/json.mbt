@@ -23,6 +23,7 @@ pub fn Source::name(self : Source) -> String {
   match self {
     Mqtt => "mqtt"
     ModbusTcp => "modbus_tcp"
+    Coap => "coap"
     Mock => "mock"
     Custom(s) => s
   }

@@ -8,6 +8,7 @@
 | Adapter lifecycle / device registry | adapter, Registry, Mock |
 | MQTT | adapter/mqtt, bounded core integration, independent broker example |
 | Modbus TCP | adapter/modbus, FC03/04, numeric layouts, strict MBAP |
+| CoAP | adapter/coap, read-only UDP GET, JSON telemetry, configuration-to-JSONL integration test |
 | Transform / validation / rules | dedicated packages and targeted tests |
 | Buffer / retry / fan-out | buffer, router, sink and failure isolation tests |
 | Runtime | concurrent per-device tasks, deadline cleanup, finite reconnect budget |
@@ -31,7 +32,7 @@ Further items retained from the plan, not silently marked complete:
 - JSON Lines now supports an opt-in offline spool and CLI replay. See [the offline example](offline.md).
 - Device discovery uses MoonDiscover for explicitly scoped local DNS-SD browsing.
   See [device discovery](discovery.md).
-- Additional protocols and video remain future work.
+- Modbus RTU and video remain future work.
 - Official application submission and acceptance are external to this repository.
 
 No artificial source-count padding or empty commits were used. See Git history
