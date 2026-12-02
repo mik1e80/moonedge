@@ -1,6 +1,6 @@
 # Verification evidence
 
-Local date: 2026-12-01. Windows x64, native backend, MSVC, MoonBit
+Initial checks on 2026-12-01 used Windows x64, native backend, MSVC and MoonBit
 `moonc v1.0.0-rc1+3c0520448`, `moon 0.1.20261126`.
 Isolated toolchain was installed alongside the checkout. Global toolchain was
 not replaced. MQTT 0.3.17 needs the newer `#derive` syntax.
@@ -34,7 +34,20 @@ Only focused tests and necessary checks were run, as requested. No unfiltered
 | `moon run tools/check-key.mbtx` | selected checks, native build, integration and demo passed locally |
 | GitHub Actions Ubuntu native | [focused CI passed on the initial delivery](https://github.com/mik1e80/moonedge/actions/runs/46642808136); follow-up results are on the Actions page |
 
-Continuous operation spot check:
+## 0.1.0 release verification
+
+The focused Ubuntu CI run included CoAP JSON telemetry, DNS-SD discovery,
+Modbus RTU frame checks and a Linux pseudo-terminal test. The serial test
+verified scaling to JSON Lines and port release after a partial reply timed out.
+The offline spool test reopened the spool and replayed two records in order,
+checked that a second replay returned zero and verified the configured capacity.
+[Ubuntu CI results](https://github.com/mik1e80/moonedge/actions/runs/46825806938)
+
+A separate MoonBit project installed `mik1e80/moonedge@0.1.0` from the registry
+and ran a native program that used the package's configuration parser.
+[Release tracking issue](https://github.com/mik1e80/moonedge/issues/12)
+
+## Continuous operation spot check
 
 ```text
 moon run benchmarks/soak --target native --release -- 120
@@ -47,7 +60,9 @@ runtime deadline. The sink retains only the last sequence number. The optional
 duration argument accepts 1–14400 seconds. This run validates bounded-duration
 delivery and disconnection. It does not measure heap or descriptor trends.
 
-Independent broker reproduction (two terminals):
+## Independent broker reproduction
+
+Run these commands in separate terminals.
 
 ```text
 npm exec --yes --package=aedes-cli@1.0.2 -- aedes --host 127.0.0.1 --port 18884
@@ -58,12 +73,15 @@ Stop the broker with Ctrl+C afterwards. Aedes is test tooling only; no Node.js i
 required to build or run the gateway. The embedded examples use original minimal
 wire peers; they must not be described as independent production brokers.
 
-Benchmark: `moon run benchmarks/pipeline --target native --release`.
+## Pipeline benchmark
+
+`moon run benchmarks/pipeline --target native --release`
 100,000 events, 126 ms, capacity 256, checksum 2560000.000004825 (floating-point
 accumulation). This measures transform + validation + rule + ring operations,
 excluding network, JSON encoding and disk I/O. One local timing is not a latency,
 throughput or production capacity guarantee.
 
-Not measured: 30-minute/4-hour resource stability, sustained network throughput,
-real industrial hardware, TLS, crash recovery, delivery durability. Future work
-must retain this distinction instead of treating these checks as completed.
+Longer resource observation and physical device validation remain follow-up
+deliverables. The offline spool test establishes ordered replay after reopening
+the spool. Crash recovery and end-to-end delivery durability remain unmeasured.
+[Delivery tracker](delivery-tracker.md)
