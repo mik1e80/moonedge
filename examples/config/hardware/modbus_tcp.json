@@ -1,0 +1,23 @@
+{
+  "duration_ms": 15000,
+  "max_events_per_device": 5,
+  "retry": {"max_retries": 1, "initial_ms": 1000, "maximum_ms": 1000},
+  "devices": [{
+    "id": "tcp-device",
+    "protocol": "modbus_tcp",
+    "host": "192.0.2.10",
+    "port": 502,
+    "unit": 1,
+    "function": 3,
+    "address": 0,
+    "count": 1,
+    "interval_ms": 1000,
+    "timeout_ms": 2000,
+    "fields": [{"name": "raw_register", "offset": 0, "type": "u16"}]
+  }],
+  "sinks": [{
+    "name": "evidence",
+    "type": "jsonl",
+    "path": "out/hardware-validation/tcp.jsonl"
+  }]
+}
