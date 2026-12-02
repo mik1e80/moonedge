@@ -18,10 +18,8 @@ platform-specific network/filesystem implementation is a transitive runtime depe
 EINVAL macro redefinition warning originates in async's C shim on Windows and
 does not represent a MoonEdge MoonBit warning.
 
-Library use currently requires a Git checkout. Registry publication is pending
-Mooncakes authentication. The local `moon publish --dry-run` attempt stopped
-with `Registry login is required; run moon login`; no release was created.
-The local `moon package` check is independent of authentication. It verifies
-the module and creates `_build/publish/mik1e80-moonedge-0.1.0.zip`. Registry
-publication and namespace ownership are tracked in
-[issue #12](https://github.com/mik1e80/moonedge/issues/12).
+Version 0.1.0 is available from Mooncakes. A separate MoonBit project installed
+it with `moon add mik1e80/moonedge@0.1.0` and successfully ran a native
+configuration parsing example.
+[Mooncakes package](https://mooncakes.io/docs/mik1e80/moonedge) ·
+[Release issue #12](https://github.com/mik1e80/moonedge/issues/12)

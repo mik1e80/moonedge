@@ -4,6 +4,17 @@ MoonBit 原生的边缘设备只读采集、数据标准化、校验、规则和
 MQTT、Modbus TCP、Modbus RTU 与 CoAP 使用同一套事件模型。协议和网关使用
 MoonBit，串口配置和字节读写使用少量原生代码。
 
+## 从 Mooncakes 安装
+
+在已有的 MoonBit 项目中添加 `0.1.0`，使用原生目标构建。
+
+```text
+moon add mik1e80/moonedge@0.1.0
+```
+
+[Mooncakes 包](https://mooncakes.io/docs/mik1e80/moonedge) ·
+[接口与扩展](docs/api-reference.md)
+
 ## 快速开始
 
 需要 MoonBit `1.0.0-rc1+3c0520448` 或兼容新版，以及 Native C 编译器。
@@ -41,21 +52,30 @@ moon run cmd/moonedge --target native -- run examples/config/basic.json
 默认运行 30 秒，最长单次 24 小时。Ctrl+C 会触发资源清理，取消过程中的
 排队数据不保证投递。输出文件父目录应预先建立。
 
-对接外部服务可参考 `examples/config/mqtt.json` 和 `modbus.json`。
+配置指南提供 MQTT、Modbus TCP、Modbus RTU 和 CoAP 的对接说明与样例。
+[配置指南](docs/configuration.md)
 MQTT 载荷是扁平 JSON 标量对象；设备时间未知时保持 `observed_ms=null`。
 网关接收时间和序号使用 JSON 十进制字符串，避免跨语言整数精度损失。
 MQTT 账号密码通过 `username_env`、`password_env` 引用环境变量。
 
 ## 已实现能力
 
+- **多协议统一采集**。MQTT、Modbus TCP、Modbus RTU 和 CoAP 可在同一个网关运行，
+  通过统一事件模型完成字段映射、校验、规则筛选和条件路由。
+- **设备和输出故障隔离**。单个设备断线时，其他设备继续采集。各输出使用独立有界队列和
+  有限重试，单个输出失败时，健康输出仍可继续投递。
+- **离线缓存与回放**。JSON Lines 可将已接收记录保存到有界磁盘缓存，重启后可继续回放。
+  `replay` 命令按记录顺序写入目标文件，无需启动采集任务。
+  [离线回放示例](docs/offline.md)
+- **本地设备发现**。使用 DNS-SD 列出主动广播的 MQTT、Modbus TCP 和 CoAP 服务。
+  [设备发现说明](docs/discovery.md)
 - MQTT 3.1.1 QoS0 订阅、心跳、重连重订阅、最大帧限制及提前到达的保留消息。
 - Modbus TCP FC03/04 只读采集，事务/协议/单元标识、长度与异常响应校验。
 - Modbus RTU FC03/04 串口只读采集，支持 CRC 校验、字段转换和 JSONL 输出。参见[串口配置指南](docs/modbus-rtu.md)。
-- CoAP UDP GET 只读采集，支持 JSON 遥测和本地 DNS-SD 服务发现。
+- CoAP UDP GET 只读采集，支持 JSON 遥测。
 - U16/I16/U32/I32/F32 寄存器映射、字序配置、非有限数值拒绝。
 - 统一事件、质量状态、字段映射、类型转换、单位缩放、范围和时效校验。
 - 比较、逻辑组合、字段投影、多目标条件路由。
-- 设备并发与故障隔离、设备级有限重连预算、输出级有界缓冲和有限退避重试。
 - 控制台、JSON Lines、自定义 Adapter/Processor/Sink 和运行统计。
 
 ## 验证与边界
@@ -70,9 +90,9 @@ moon run benchmarks/pipeline --target native --release
 输出失败隔离、期限退出和畸形报文。实际命令、结果及未测项目见
 [verification.md](docs/verification.md)。
 
-JSON Lines 可启用[有界离线缓存和重放](docs/offline.md)。首版不提供 TLS、MQTT QoS1/2 接入、设备写控制、数据库、
+首版不提供 TLS、MQTT QoS1/2 接入、设备写控制、数据库、
 Broker 或 Exactly-once 保证。溢出/重试耗尽可能丢数据，输出重试可能重复。
-尚未做长时间稳定性测试或真实工业硬件验证；Mooncakes 发布需要先完成账号登录。
+真实设备验证和长时间资源观测列为后续交付项。[交付追踪](docs/delivery-tracker.md)
 
 [架构](docs/architecture.md) · [配置](docs/configuration.md) ·
 [接口与扩展](docs/api-reference.md) · [交付追踪](docs/delivery-tracker.md) ·
