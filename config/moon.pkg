@@ -5,6 +5,7 @@ import {
   "mik1e80/moonedge/adapter",
   "mik1e80/moonedge/adapter/mqtt",
   "mik1e80/moonedge/adapter/modbus",
+  "mik1e80/moonedge/adapter/rtu",
   "mik1e80/moonedge/adapter/coap",
   "mik1e80/moonedge/transform",
   "mik1e80/moonedge/validation",

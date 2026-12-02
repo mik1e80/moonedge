@@ -1,8 +1,8 @@
 # MoonEdge
 
 MoonBit 原生的边缘设备只读采集、数据标准化、校验、规则和可靠路由框架。
-MQTT 与 Modbus TCP 数据使用同一套事件模型。应用实现、协议集成、测试、
-示例和自动化均使用 MoonBit；复用生态 MQTT 协议核心与异步网络运行时。
+MQTT、Modbus TCP、Modbus RTU 与 CoAP 使用同一套事件模型。协议和网关使用
+MoonBit，串口配置和字节读写使用少量原生代码。
 
 ## 快速开始
 
@@ -50,6 +50,7 @@ MQTT 账号密码通过 `username_env`、`password_env` 引用环境变量。
 
 - MQTT 3.1.1 QoS0 订阅、心跳、重连重订阅、最大帧限制及提前到达的保留消息。
 - Modbus TCP FC03/04 只读采集，事务/协议/单元标识、长度与异常响应校验。
+- Modbus RTU FC03/04 串口只读采集，支持 CRC 校验、字段转换和 JSONL 输出。参见[串口配置指南](docs/modbus-rtu.md)。
 - CoAP UDP GET 只读采集，支持 JSON 遥测和本地 DNS-SD 服务发现。
 - U16/I16/U32/I32/F32 寄存器映射、字序配置、非有限数值拒绝。
 - 统一事件、质量状态、字段映射、类型转换、单位缩放、范围和时效校验。

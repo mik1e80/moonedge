@@ -13,8 +13,8 @@ The gateway and I/O-facing packages support native only. Pure model/transform/
 validation/rule/queue packages do not require sockets, but this release has no
 cross-backend compatibility claim or cross-backend test campaign.
 
-There is no application-specific C or JavaScript glue. Async's platform-specific
-network/filesystem implementation is a transitive runtime dependency. An MSVC
+Modbus RTU serial access uses a thin Windows and Linux native layer. Async's
+platform-specific network/filesystem implementation is a transitive runtime dependency. An MSVC
 EINVAL macro redefinition warning originates in async's C shim on Windows and
 does not represent a MoonEdge MoonBit warning.
 

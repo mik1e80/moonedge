@@ -4,8 +4,8 @@
 [Configuration](docs/configuration.md) · [Verification](docs/verification.md)
 
 MoonBit framework for read-only edge device collection, normalization, validation,
-rules and bounded routing. MQTT and Modbus TCP adapters share one event model.
-Application code, protocol integration, examples, tests and automation are MoonBit.
+rules and bounded routing. MQTT, Modbus TCP, Modbus RTU and CoAP share one event
+model. Protocol logic and the gateway are MoonBit, with a small native serial layer.
 
 ## Run locally
 
@@ -51,6 +51,9 @@ environment variable references, never literal passwords in configuration.
   bounded frames, reconnect/resubscribe and retained messages before SUBACK.
 - Modbus TCP FC03/FC04, MBAP correlation, exception handling and U16/I16/U32/I32/F32
   fields with configurable word order. No device writes.
+- Modbus RTU FC03/FC04 over Windows and Linux serial ports, with CRC validation
+  and the same numeric layouts. See the [serial setup guide](docs/modbus-rtu.md).
+- CoAP UDP GET for JSON telemetry and local DNS-SD discovery.
 - Typed events, missing/zero distinction, explicit quality, source and timestamps.
 - Field conversion, scaling/units, validation, freshness, boolean rules and projection.
 - Concurrent devices, failure isolation, per-device lifetime retry budgets.

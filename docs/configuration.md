@@ -22,7 +22,7 @@ cancels unfinished writes and counts undelivered events as drops.
 ## Devices
 
 Common keys: `id`, `protocol`, `pipeline`. IDs use letters/digits/dot/dash/underscore,
-1..100 characters. Protocol is `mock`, `mqtt` or `modbus_tcp`.
+1..100 characters. Protocol is `mock`, `mqtt`, `modbus_tcp`, `modbus_rtu` or `coap`.
 
 - Mock: `count` (default 10), `interval_ms` (default 10).
 - MQTT: `host`, `port` (1883), `topic`, `timeout_ms` (3000), `max_frame` (65536),
@@ -34,6 +34,8 @@ Common keys: `id`, `protocol`, `pipeline`. IDs use letters/digits/dot/dash/under
   `count` (1), `timeout_ms` (3000), `interval_ms` (1000) and nonempty `fields`.
   Each field has `name`, `offset` (register offset within the requested span),
   `type` (`u16/i16/u32/i32/f32`) and `low_word_first` (false).
+- Modbus RTU (`modbus_rtu`): `serial_port`, `baud` and the Modbus register fields.
+  See [serial settings and hardware setup](modbus-rtu.md).
 - CoAP (`coap`): `host`, `port` (5683), `path` (for example `/sensors/t`),
   `timeout_ms` (3000), and `interval_ms` (1000, accepts 5..60000). The
   resource must return a flat JSON object with Content-Format 50.

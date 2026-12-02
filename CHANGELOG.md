@@ -4,6 +4,7 @@
 
 - Discover advertised MQTT and Modbus TCP endpoints with local DNS-SD.
 - Collect JSON telemetry over read-only CoAP GET and browse advertised CoAP services.
+- Collect Modbus RTU registers over Windows and Linux serial ports with FC03/FC04, CRC validation and configurable field conversion.
 
 - Add opt-in bounded disk buffering and ordered CLI replay for JSON Lines outputs.
 

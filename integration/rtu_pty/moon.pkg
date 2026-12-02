@@ -1,0 +1,14 @@
+supported_targets = "native"
+
+options(
+  "native-stub": [ "pty.c" ],
+)
+
+import {
+  "mik1e80/moonedge/config",
+  "mik1e80/moonedge/runtime",
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+} for "test"

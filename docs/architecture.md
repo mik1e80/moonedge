@@ -4,8 +4,10 @@
 flowchart LR
   MQTT[MQTT broker] --> MA[Async MQTT adapter]
   MB[Modbus TCP device] --> BA[Read-only Modbus adapter]
+  RTU[Modbus RTU device] --> RA[Serial Modbus adapter]
   MA --> E[Unified Event]
   BA --> E
+  RA --> E
   E --> T[Transform]
   T --> V[Validate and quality]
   V --> R[Static rules and projection]
@@ -15,9 +17,9 @@ flowchart LR
   Q2 --> S2[Sink B worker and retries]
 ```
 
-Each device owns its adapter, socket, sequence and collection task. Structured
+Each device owns its adapter, connection, sequence and collection task. Structured
 task groups own all collectors and output workers. A failed device closes its
-socket before bounded backoff; another collector continues independently.
+connection before bounded backoff; another collector continues independently.
 Retries are a lifetime budget for the run, not reset by a single successful read.
 
 An adapter yields `Event?`: `Some` is a measurement, `None` means exhaustion,
@@ -45,5 +47,5 @@ Process-wide cancellation may interrupt draining; all resources still clean up.
 Retries require cooperative async sinks and may repeat partial side effects.
 
 Public model types belong to `model`; adapters and sinks own their concrete
-types. `pkg.generated.mbti` files are generated interface contracts. No native
-FFI is authored by MoonEdge; platform integration comes from the async dependency.
+types. `pkg.generated.mbti` files are generated interface contracts. The RTU
+adapter uses native calls for serial port configuration and byte I/O.

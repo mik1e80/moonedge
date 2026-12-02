@@ -24,6 +24,8 @@ async fn main {
     ["test", "adapter/coap/coap_test.mbt", "--target", "native"],
     ["test", "adapter/coap/wire_wbtest.mbt", "--target", "native"],
     ["test", "integration/coap_gateway_test.mbt", "--target", "native"],
+    ["test", "adapter/rtu/rtu_test.mbt", "--target", "native"],
+    ["test", "integration/rtu_pty/serial_gateway_test.mbt", "--target", "native"],
     ["test", "integration/gateway_test.mbt", "--target", "native"],
     ["test", "integration/recovery_test.mbt", "--target", "native"],
     ["test", "integration/reading_test.mbt", "--target", "native"],

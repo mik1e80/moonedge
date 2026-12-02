@@ -13,7 +13,8 @@ a line-by-line port. Dependencies are downloaded by Moon, not vendored or modifi
 Redistributions including dependencies must retain their license/notice files.
 The MQTT MIT license is retained under `third_party/licenses/moon-mqtt-MIT.txt`.
 The root LICENSE contains Apache-2.0 terms. Runtime builds include upstream
-platform-specific code under its upstream notices; MoonEdge authors no C glue.
+platform-specific code under its upstream notices. MoonEdge's serial layer uses
+the Windows and POSIX system APIs.
 
 Conceptual references consulted on 2026-12-01:
 

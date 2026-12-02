@@ -32,11 +32,12 @@ pub fn parse(
     raise @model.Configuration("devices and sinks cannot be empty")
   }
   let names : Map[String, Bool] = Map([])
+  let serial_ports : Map[String, Bool] = Map([])
   let jobs = device_values.map(value => {
     let d = object(value, [
       "id", "protocol", "host", "port", "topic", "timeout_ms", "max_frame", "username_env",
       "password_env", "unit", "function", "address", "count", "interval_ms", "fields",
-      "pipeline", "keep_alive_s", "path",
+      "pipeline", "keep_alive_s", "path", "serial_port", "baud", "parity", "stop_bits",
     ])
     let id = text(d, "id")
     identifier(id)
@@ -45,7 +46,8 @@ pub fn parse(
     }
     names[id] = true
     let protocol = text(d, "protocol")
-    let timeout_ms = integer(d, "timeout_ms", 3000, 1, 60000)
+    let default_timeout = if protocol == "modbus_rtu" { 1000 } else { 3000 }
+    let timeout_ms = integer(d, "timeout_ms", default_timeout, 1, 60000)
     let processor : &@runtime.Processor = pipeline(d.get("pipeline"))
     let (input, source) : (&@adapter.Adapter, @model.Source) = match protocol {
       "mock" => {
@@ -72,7 +74,7 @@ pub fn parse(
         )
         (input, @model.Mqtt)
       }
-      "modbus_tcp" => {
+      "modbus_tcp" | "modbus_rtu" => {
         let request : @modbus.Request = {
           transaction: 1,
           unit: integer(d, "unit", 1, 0, 255),
@@ -98,16 +100,53 @@ pub fn parse(
           }
           field
         })
-        let input : &@adapter.Adapter = @modbus.Modbus::new(
-          id,
-          text(d, "host"),
-          integer(d, "port", 502, 1, 65535),
-          request,
-          fields,
-          timeout_ms~,
-          interval_ms=integer(d, "interval_ms", 1000, 1, 60000),
-        )
-        (input, @model.ModbusTcp)
+        let interval_ms = integer(d, "interval_ms", 1000, 1, 60000)
+        if protocol == "modbus_rtu" {
+          let serial_port = text(d, "serial_port")
+          if serial_ports.contains(serial_port) {
+            raise @model.Configuration("one Modbus RTU job per serial port")
+          }
+          serial_ports[serial_port] = true
+          let parity = match text(d, "parity", default="even") {
+            "none" => @rtu.NoneParity
+            "even" => @rtu.Even
+            "odd" => @rtu.Odd
+            _ => raise @model.Configuration("unknown Modbus RTU parity")
+          }
+          let input : &@adapter.Adapter = @rtu.Rtu::new(
+            id,
+            serial_port,
+            request,
+            fields,
+            baud=integer(d, "baud", 19200, 1200, 115200),
+            parity~,
+            stop_bits=integer(
+              d,
+              "stop_bits",
+              if parity is @rtu.NoneParity {
+                2
+              } else {
+                1
+              },
+              1,
+              2,
+            ),
+            timeout_ms~,
+            interval_ms~,
+          )
+          (input, @model.ModbusRtu)
+        } else {
+          let input : &@adapter.Adapter = @modbus.Modbus::new(
+            id,
+            text(d, "host"),
+            integer(d, "port", 502, 1, 65535),
+            request,
+            fields,
+            timeout_ms~,
+            interval_ms~,
+          )
+          (input, @model.ModbusTcp)
+        }
       }
       "coap" => {
         let input : &@adapter.Adapter = @coap.Coap::new(

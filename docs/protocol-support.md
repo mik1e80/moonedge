@@ -3,7 +3,8 @@
 | Protocol | Supported | Boundaries |
 | --- | --- | --- |
 | MQTT 3.1.1 | Native async TCP, QoS0 subscription, wildcard filter, clean session, username/password, retained payloads, keepalive, reconnect/resubscribe | No TLS, QoS1/2 ingestion, durable session, broker or publishing adapter |
-| Modbus TCP | FC03 holding / FC04 input registers, unit 0..255, address 0..65535, quantity 1..125, transaction correlation | No writes, coils, RTU, pipelining or Modbus Security |
+| Modbus TCP | FC03 holding / FC04 input registers, unit 0..255, address 0..65535, quantity 1..125, transaction correlation | Writes, coils, pipelining and Modbus Security are outside scope |
+| [Modbus RTU](modbus-rtu.md) | FC03/FC04, serial framing and CRC, unit 1..247, Windows and Linux | One configured device per port. Writes, broadcast and shared-bus scheduling are outside scope |
 | CoAP | Read-only GET to a configured unicast IPv4 endpoint, asynchronous UDP, confirmable and separate responses, JSON Content-Format 50 | No DTLS, Observe, blockwise transfer, query parameters or message retransmission |
 | Mock | Deterministic finite temperature sequence with interval | Test/example data only |
 
