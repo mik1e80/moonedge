@@ -33,6 +33,7 @@
   collected values and units with device readings. Disconnect and reconnect one
   device while another collector is running, then record the error and recovery
   counters and representative JSON Lines output.
+  [Hardware validation procedure and configuration templates](modbus-hardware-validation.md)
 - **Longer resource observation.** Extend the 120-second loopback check and
   record memory, open handles and delivery counters over time.
 - **Additional scope.** Evaluate multi-unit RTU scheduling and record a

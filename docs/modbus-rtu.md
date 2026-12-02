@@ -31,3 +31,4 @@ reply that exceeds the timeout closes the port and follows the configured
 reconnect policy. Collection uses unicast reads. The focused verification
 covers reference frames and the Linux pseudo-terminal path. Physical serial
 devices still require validation at the deployment site.
+[TCP and RTU hardware validation procedure](modbus-hardware-validation.md)
