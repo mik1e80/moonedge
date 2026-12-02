@@ -61,6 +61,7 @@ pub(all) struct Request {
 pub fn Request::decode(Self, Bytes) -> Array[Int32] raise
 pub fn Request::encode(Self) -> Bytes raise
 pub fn Request::validate(Self) -> Unit raise
+pub fn Request::validate_fields(Self, Array[Field]) -> Unit raise
 
 // Type aliases
 

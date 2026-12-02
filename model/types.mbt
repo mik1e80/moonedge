@@ -27,6 +27,7 @@ pub extend Quality with Eq::{equal, not_equal}
 pub(all) enum Source {
   Mqtt
   ModbusTcp
+  ModbusRtu
   Coap
   Mock
   Custom(String)

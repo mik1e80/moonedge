@@ -46,25 +46,10 @@ pub fn Modbus::new(
     port < 1 ||
     port > 65535 ||
     timeout_ms < 1 ||
-    interval_ms < 1 ||
-    fields.is_empty() ||
-    fields.length() > 125 {
+    interval_ms < 1 {
     raise @model.Configuration("invalid Modbus settings")
   }
-  let names : Map[String, Bool] = Map([])
-  for field in fields {
-    let width = match field.kind {
-      U16 | I16 => 1
-      _ => 2
-    }
-    if field.name.is_empty() ||
-      names.contains(field.name) ||
-      field.offset < 0 ||
-      field.offset > request.count - width {
-      raise @model.Configuration("invalid Modbus field mapping")
-    }
-    names[field.name] = true
-  }
+  request.validate_fields(fields)
   {
     device_id: id,
     host,
@@ -77,6 +62,32 @@ pub fn Modbus::new(
     sequence: 0L,
     polled: false,
     tcp: None,
+  }
+}
+
+///|
+/// Check register mappings shared by TCP and RTU.
+pub fn Request::validate_fields(
+  self : Request,
+  fields : Array[Field],
+) -> Unit raise {
+  self.validate()
+  if fields.is_empty() || fields.length() > 125 {
+    raise @model.Configuration("invalid Modbus field count")
+  }
+  let names : Map[String, Bool] = Map([])
+  for field in fields {
+    let width = match field.kind {
+      U16 | I16 => 1
+      _ => 2
+    }
+    if field.name.is_empty() ||
+      names.contains(field.name) ||
+      field.offset < 0 ||
+      field.offset > self.count - width {
+      raise @model.Configuration("invalid Modbus field mapping")
+    }
+    names[field.name] = true
   }
 }
 

@@ -1,0 +1,13 @@
+supported_targets = "native"
+
+import {
+  "mik1e80/moonedge/model",
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/adapter/modbus",
+  "moonbitlang/async",
+  "moonbitlang/core/encoding/utf8",
+}
+
+options(
+  "native-stub": [ "serial.c" ],
+)

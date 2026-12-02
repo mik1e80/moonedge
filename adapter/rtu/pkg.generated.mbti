@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/adapter/rtu"
+
+import {
+  "mik1e80/moonedge/adapter",
+  "mik1e80/moonedge/adapter/modbus",
+  "mik1e80/moonedge/model",
+}
+
+// Values
+pub fn decode(@modbus.Request, Bytes) -> Array[Int32] raise
+
+pub fn encode(@modbus.Request) -> Bytes raise
+
+// Errors
+
+// Types and methods
+pub(all) enum Parity {
+  NoneParity
+  Even
+  Odd
+}
+
+pub struct Rtu {
+  device_id : String
+  port : String
+  request : @modbus.Request
+  fields : Array[@modbus.Field]
+  baud : Int32
+  parity : Parity
+  stops : Int32
+  timeout_ms : Int32
+  pause_ms : Int32
+  mut handle : Int64?
+  mut sequence : Int64
+}
+pub fn Rtu::close(Self) -> Unit
+pub async fn Rtu::connect(Self) -> Unit
+pub fn Rtu::id(Self) -> String
+pub fn Rtu::new(String, String, @modbus.Request, Array[@modbus.Field], baud? : Int32, parity? : Parity, stop_bits? : Int32, timeout_ms? : Int32, interval_ms? : Int32) -> Self raise
+pub async fn Rtu::next(Self) -> @model.Event?
+pub impl @adapter.Adapter for Rtu
+
+// Type aliases
+
+// Traits
