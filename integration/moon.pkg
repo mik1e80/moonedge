@@ -6,6 +6,7 @@ import {
   "mik1e80/moonedge/model",
   "mik1e80/moonedge/adapter",
   "mik1e80/moonedge/adapter/mqtt",
+  "mik1e80/moonedge/adapter/modbus",
   "mik1e80/moonedge/runtime",
   "mik1e80/moonedge/router",
   "mik1e80/moonedge/sink",

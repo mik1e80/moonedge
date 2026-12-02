@@ -26,7 +26,7 @@ pub struct Mqtt {
   mut tcp : @socket.Tcp?
   mut core : @core.ClientCore?
   mut sequence : Int64
-  pending : @buffer.Queue[@model.Event]
+  pending : @buffer.Queue[Result[@model.Event, Unit]]
 }
 pub fn Mqtt::close(Self) -> Unit
 pub async fn Mqtt::connect(Self) -> Unit

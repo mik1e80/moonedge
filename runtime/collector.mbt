@@ -40,7 +40,13 @@ async fn collect(
       job.input.connect()
       registry.update(id, @adapter.Online)
       for ;; {
-        let next = job.input.next()
+        let next = job.input.next() catch {
+          @adapter.RejectedReading => {
+            registry.update(id, @adapter.Online, rejected=true)
+            continue
+          }
+          error => raise error
+        }
         guard next is Some(event) else {
           registry.update(id, @adapter.Exhausted)
           return

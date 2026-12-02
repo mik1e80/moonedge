@@ -79,6 +79,8 @@ Files are not rotated and disk usage is not bounded by queue capacity.
 
 The final stderr report includes device state/received/errors and route
 matched/delivered/failed/retried/dropped. Counters serialize as decimal strings.
+Device `rejected` counts invalid readings discarded on an otherwise usable
+session. They are separate from `errors` and do not count toward the event limit.
 `filtered` includes processing rejects; `processing_errors` separately counts
 exceptional transformations/validators. A delivered event means the sink write
 returned successfully, not a durable fsync or end-to-end acknowledgement.

@@ -8,6 +8,9 @@ import {
 // Values
 
 // Errors
+pub(all) suberror ReadingError {
+  RejectedReading
+}
 
 // Types and methods
 pub(all) struct Device {
@@ -16,6 +19,7 @@ pub(all) struct Device {
   mut status : Status
   mut received : Int64
   mut errors : Int64
+  mut rejected : Int64
 }
 
 pub struct Mock {
@@ -34,7 +38,7 @@ pub struct Registry {
 pub fn Registry::get(Self, String) -> Device?
 pub fn Registry::new() -> Self
 pub fn Registry::register(Self, String, @model.Source) -> Unit raise
-pub fn Registry::update(Self, String, Status, received? : Bool, failed? : Bool) -> Unit raise
+pub fn Registry::update(Self, String, Status, received? : Bool, failed? : Bool, rejected? : Bool) -> Unit raise
 
 #derive(Eq)
 pub(all) enum Status {

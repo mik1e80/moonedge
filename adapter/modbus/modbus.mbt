@@ -26,6 +26,7 @@ pub struct Modbus {
   interval_ms : Int32
   mut transaction : Int32
   mut sequence : Int64
+  mut polled : Bool
   mut tcp : @socket.Tcp?
 }
 
@@ -74,6 +75,7 @@ pub fn Modbus::new(
     interval_ms,
     transaction: request.transaction,
     sequence: 0L,
+    polled: false,
     tcp: None,
   }
 }
@@ -144,12 +146,19 @@ pub impl @adapter.Adapter for Modbus with fn connect(self) {
 
 ///|
 pub impl @adapter.Adapter for Modbus with fn next(self) {
+  guard self.read_next() is Some(event) else { raise @adapter.RejectedReading }
+  Some(event)
+}
+
+///|
+async fn Modbus::read_next(self : Modbus) -> @model.Event? {
   guard self.tcp is Some(tcp) else { raise @model.Closed }
   errdefer self.close()
-  if self.sequence > 0L {
+  if self.polled {
     @async.sleep(self.interval_ms)
   }
   let request = { ..self.request, transaction: self.transaction, }
+  self.polled = true
   self.transaction = (self.transaction + 1) & 65535
   let registers = @async.with_timeout(self.timeout_ms, () => {
     tcp.write(request.encode())
@@ -161,18 +170,22 @@ pub impl @adapter.Adapter for Modbus with fn next(self) {
     let frame = head + tcp.read_exactly(length - 1)
     request.decode(frame)
   })
-  let values : Map[String, @model.Value] = Map([])
-  for field in self.fields {
-    values[field.name] = @model.Number(decode_field(field, registers))
-  }
-  self.sequence += 1L
-  Some(
-    @model.Event::new(
+  try {
+    let values : Map[String, @model.Value] = Map([])
+    for field in self.fields {
+      values[field.name] = @model.Number(decode_field(field, registers))
+    }
+    let event = @model.Event::new(
       self.device_id,
       @model.ModbusTcp,
       @async.now(),
       values,
-      sequence=self.sequence,
-    ),
-  )
+      sequence=self.sequence + 1L,
+    )
+    self.sequence += 1L
+    Some(event)
+  } catch {
+    @model.InvalidInput(_) => None
+    error => raise error
+  }
 }

@@ -8,7 +8,8 @@
 
 MQTT frame size includes fixed header and body (32..65536 bytes). Payload must
 be a valid UTF-8 flat JSON object containing up to 256 scalar fields. Duplicate
-keys, non-finite numbers, nested values and malformed frames are rejected.
+keys, non-finite numbers and nested values are rejected as individual readings.
+Malformed protocol frames close the connection.
 The adapter requests QoS0 and rejects a nonzero subscription grant. Reconnection
 uses a new clean session; no continuity or loss-free delivery is promised.
 Repeated application measurements are retained, not globally deduplicated.
@@ -22,7 +23,8 @@ Modbus validates MBAP transaction, protocol=0, unit, declared size, function and
 byte count before decoding. Exceptions surface with their numeric code. Each
 connection has one outstanding read. A transaction increments modulo 65536.
 U16/I16 use one register; U32/I32/F32 use two, high-word-first by default.
-Float NaN/Infinity are rejected. Address numbers are zero-based wire addresses,
+Float NaN/Infinity are rejected as individual readings on the same connection.
+Address numbers are zero-based wire addresses,
 not human-facing 40001-style register notation.
 
 References: [OASIS MQTT 3.1.1](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html),

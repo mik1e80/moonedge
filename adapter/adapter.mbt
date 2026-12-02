@@ -1,11 +1,17 @@
 ///|
 /// One adapter owns one device connection. next yields one event or None when
-/// exhausted; transient failures raise. Runtime always closes before reconnect.
+/// exhausted. Raise RejectedReading for an unusable reading on a usable session.
+/// Other read errors trigger close and reconnect.
 pub(open) trait Adapter {
   fn id(Self) -> String
   async fn connect(Self) -> Unit
   async fn next(Self) -> @model.Event?
   fn close(Self) -> Unit
+}
+
+///|
+pub(all) suberror ReadingError {
+  RejectedReading
 }
 
 ///|
@@ -29,6 +35,7 @@ pub(all) struct Device {
   mut status : Status
   mut received : Int64
   mut errors : Int64
+  mut rejected : Int64
 }
 
 ///|
@@ -56,6 +63,7 @@ pub fn Registry::register(
     status: Registered,
     received: 0L,
     errors: 0L,
+    rejected: 0L,
   }
 }
 
@@ -71,6 +79,7 @@ pub fn Registry::update(
   status : Status,
   received~ : Bool = false,
   failed~ : Bool = false,
+  rejected~ : Bool = false,
 ) -> Unit raise {
   guard self.devices.get(id) is Some(device) else {
     raise @model.Configuration("unknown device")
@@ -81,5 +90,8 @@ pub fn Registry::update(
   }
   if failed {
     device.errors += 1L
+  }
+  if rejected {
+    device.rejected += 1L
   }
 }

@@ -10,7 +10,7 @@ pub struct Mqtt {
   mut tcp : @socket.Tcp?
   mut core : @mqttcore.ClientCore?
   mut sequence : Int64
-  pending : @buffer.Queue[@model.Event]
+  pending : @buffer.Queue[Result[@model.Event, Unit]]
 }
 
 ///|
@@ -175,12 +175,20 @@ pub impl @adapter.Adapter for Mqtt with fn connect(self) {
 
 ///|
 pub impl @adapter.Adapter for Mqtt with fn next(self) {
+  match self.read_next() {
+    Ok(event) => Some(event)
+    Err(_) => raise @adapter.RejectedReading
+  }
+}
+
+///|
+async fn Mqtt::read_next(self : Mqtt) -> Result[@model.Event, Unit] {
   guard self.tcp is Some(tcp) && self.core is Some(core) else {
     raise @model.Closed
   }
   errdefer self.close()
   if self.pending.pop() is Some(event) {
-    return Some(event)
+    return event
   }
   for ;; {
     // Idle timeout closes/reconnects; keepalive is actively driven with PINGREQ.
@@ -210,7 +218,7 @@ pub impl @adapter.Adapter for Mqtt with fn next(self) {
       if event is @mqttcore.CoreEvent::PublishReceived(p) {
         let event = self.decode(p)
         send(tcp, outgoing, self.timeout_ms)
-        return Some(event)
+        return event
       }
     }
     send(tcp, outgoing, self.timeout_ms)
@@ -222,23 +230,29 @@ pub impl @adapter.Adapter for Mqtt with fn next(self) {
 fn Mqtt::decode(
   self : Mqtt,
   p : @mqttproto.PublishPacket,
-) -> @model.Event raise {
+) -> Result[@model.Event, Unit] raise {
   if !(p.qos is @mqttproto.QoS::AtMostOnce) ||
     !@mqttproto.topic_matches(self.topic, p.topic) {
     raise @model.Protocol("unexpected MQTT topic or QoS")
   }
   let text = match @mqttproto.utf8_decode(p.payload, 0, p.payload.length()) {
     Ok(s) => s
-    Err(_) => raise @model.InvalidInput("MQTT payload must be UTF-8")
+    Err(_) => return Err(())
   }
-  self.sequence += 1L
-  @model.Event::new(
-    self.device_id,
-    @model.Mqtt,
-    @async.now(),
-    @model.decode_values(text),
-    sequence=self.sequence,
-  )
+  try {
+    let event = @model.Event::new(
+      self.device_id,
+      @model.Mqtt,
+      @async.now(),
+      @model.decode_values(text),
+      sequence=self.sequence + 1L,
+    )
+    self.sequence += 1L
+    Ok(event)
+  } catch {
+    @model.InvalidInput(_) => Err(())
+    error => raise error
+  }
 }
 
 ///|

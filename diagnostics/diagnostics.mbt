@@ -19,6 +19,7 @@ pub fn report(report : @runtime.Report) -> Json {
       "status": Json(status(d.status)),
       "received": Json(d.received),
       "errors": Json(d.errors),
+      "rejected": Json(d.rejected),
     })
   })
   let routes : Map[String, Json] = Map([])
@@ -45,6 +46,7 @@ pub fn report(report : @runtime.Report) -> Json {
 /// payloads or broker credentials. Error categories are stable CLI output.
 pub fn error(error : Error) -> Json {
   let code = match error {
+    @adapter.RejectedReading => "invalid_input"
     @model.Configuration(_) => "configuration"
     @model.InvalidInput(_) => "invalid_input"
     @model.Protocol(_) => "protocol"

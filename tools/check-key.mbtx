@@ -20,6 +20,7 @@ async fn main {
     ["test", "config/config_test.mbt", "--target", "native"],
     ["test", "integration/gateway_test.mbt", "--target", "native"],
     ["test", "integration/recovery_test.mbt", "--target", "native"],
+    ["test", "integration/reading_test.mbt", "--target", "native"],
     ["run", "cmd/moonedge", "--target", "native", "--", "check-config", "examples/config/basic.json"],
     ["run", "examples/multi_protocol", "--target", "native"],
   ]

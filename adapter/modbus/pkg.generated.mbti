@@ -33,6 +33,7 @@ pub struct Modbus {
   interval_ms : Int32
   mut transaction : Int32
   mut sequence : Int64
+  mut polled : Bool
   mut tcp : @socket.Tcp?
 }
 pub fn Modbus::close(Self) -> Unit

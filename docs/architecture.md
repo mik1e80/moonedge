@@ -21,7 +21,9 @@ socket before bounded backoff; another collector continues independently.
 Retries are a lifetime budget for the run, not reset by a single successful read.
 
 An adapter yields `Event?`: `Some` is a measurement, `None` means exhaustion,
-and a raised error means connection/protocol/input failure. Polling Modbus and
+and a raised error means the reading or session failed. `RejectedReading`
+counts an unusable reading without reconnecting or consuming the reconnect
+budget. Polling Modbus and
 subscribed MQTT keep their distinct internal semantics behind this interface.
 The runtime validates event identity against the registered device.
 
