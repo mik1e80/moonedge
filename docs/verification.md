@@ -5,8 +5,7 @@ Initial checks on 2026-12-01 used Windows x64, native backend, MSVC and MoonBit
 Isolated toolchain was installed alongside the checkout. Global toolchain was
 not replaced. MQTT 0.3.17 needs the newer `#derive` syntax.
 
-Only focused tests and necessary checks were run, as requested. No unfiltered
-`moon test`, coverage campaign or long soak run was performed.
+Verification used selected tests and dedicated runs for the scenarios below.
 
 | Command / scenario | Observed result |
 | --- | --- |
@@ -77,6 +76,45 @@ runtime deadline. The sink retains only the last sequence number. The optional
 duration argument accepts 1–14400 seconds. This run validates bounded-duration
 delivery and disconnection. It does not measure heap or descriptor trends.
 
+## 30-minute Modbus TCP simulation
+
+On 2026-12-02, from 15:16 to 15:46 (UTC+8), the Windows x64 native release
+build ran for 1,800.111 seconds from process launch to exit. The benchmark
+uses one FC03 collector with a 100 ms polling interval, one simulated Modbus TCP
+device over loopback, and one counting sink that checks the value and sequence
+of every event.
+
+```text
+moon build benchmarks/soak --target native --release
+./_build/native/release/build/benchmarks/soak/soak.exe 1800
+```
+
+PowerShell sampled the benchmark process directly at startup, every 30 seconds,
+and once 5 seconds before the configured end. The 61 samples include both the
+collector and simulated device in the same process. Private bytes measure
+process-private committed memory. Working set measures resident memory.
+[Full resource samples in bytes](verification-data/modbus-tcp-30m-2026-12-02.csv)
+
+| Elapsed | Private memory (KiB) | Working set (KiB) | Open handles |
+| --- | ---: | ---: | ---: |
+| Startup | 1,688 | 8,292 | 131 |
+| 5 min | 1,624 | 8,268 | 131 |
+| 10 min | 1,624 | 8,368 | 131 |
+| 15 min | 1,624 | 8,368 | 131 |
+| 20 min | 1,660 | 8,392 | 131 |
+| 25 min | 1,624 | 8,368 | 131 |
+| 29 min 55 s | 1,624 | 8,368 | 131 |
+| Sampled range | 1,620–1,700 | 8,268–8,400 | 131 |
+
+The collector received 16,876 readings. The pipeline processed all 16,876 and
+the counting sink matched and delivered all of them. Device errors, rejected
+readings, processing errors, filtered events, output failures, retries and
+drops were all zero. The simulated device observed EOF after collection ended,
+and the benchmark exited with code 0.
+
+The samples showed bounded variation in memory and a constant handle count
+during this run. Physical device validation remains pending.
+
 ## Independent broker reproduction
 
 Run these commands in separate terminals.
@@ -98,7 +136,7 @@ accumulation). This measures transform + validation + rule + ring operations,
 excluding network, JSON encoding and disk I/O. One local timing is not a latency,
 throughput or production capacity guarantee.
 
-Longer resource observation and physical device validation remain follow-up
-deliverables. The offline spool test establishes ordered replay after reopening
-the spool. Crash recovery and end-to-end delivery durability remain unmeasured.
+Physical device validation remains a follow-up deliverable. The offline spool
+test establishes ordered replay after reopening the spool. Crash recovery and
+end-to-end delivery durability remain unmeasured.
 [Delivery tracker](delivery-tracker.md)

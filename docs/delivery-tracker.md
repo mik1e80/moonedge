@@ -22,7 +22,7 @@
 | API / architecture / security | docs, generated interfaces, SECURITY.md |
 | Proposal and provenance | docs/proposal.md, development-log.md, third_party |
 | Development issues | [Issues #1–#12](https://github.com/mik1e80/moonedge/issues?q=is%3Aissue) record scope, acceptance criteria and evidence |
-| Continuous operation check | 120-second native Modbus loopback run with 1106 events delivered and peer disconnect observed |
+| Continuous operation check | 30-minute native Modbus TCP loopback run with 16,876 events delivered and 61 resource samples. [Verification results](verification.md#30-minute-modbus-tcp-simulation) |
 | Registry package | `mik1e80/moonedge@0.1.0` published and installed in a separate project. [Mooncakes package](https://mooncakes.io/docs/mik1e80/moonedge) · [Closed release issue #12](https://github.com/mik1e80/moonedge/issues/12) |
 
 ## Follow-up deliverables
@@ -34,8 +34,6 @@
   device while another collector is running, then record the error and recovery
   counters and representative JSON Lines output.
   [Hardware validation procedure and configuration templates](modbus-hardware-validation.md)
-- **Longer resource observation.** Extend the 120-second loopback check and
-  record memory, open handles and delivery counters over time.
 - **Additional scope.** Evaluate multi-unit RTU scheduling and record a
   demonstration video.
 
