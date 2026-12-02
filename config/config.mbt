@@ -2,6 +2,7 @@
 pub struct Config {
   jobs : Array[@runtime.Job]
   routes : Array[@router.Route]
+  spools : Array[@sink.Spool]
   duration_ms : Int32
   drain_timeout_ms : Int32
   max_events_per_device : Int32
@@ -115,9 +116,12 @@ pub fn parse(
   })
   let sink_names : Map[String, Bool] = Map([])
   let paths : Map[String, Bool] = Map([])
+  let spool_dirs : Map[String, Bool] = Map([])
+  let spools : Array[@sink.Spool] = []
   let routes = sink_values.map(value => {
     let s = object(value, [
       "name", "type", "path", "capacity", "overflow", "retry", "timeout_ms", "filter",
+      "spool",
     ])
     let name = text(s, "name")
     identifier(name)
@@ -125,7 +129,11 @@ pub fn parse(
       raise @model.Configuration("duplicate sink name")
     }
     sink_names[name] = true
-    let destination : &@sink.Sink = match text(s, "type") {
+    let kind = text(s, "type")
+    if kind != "jsonl" && s.contains("spool") {
+      raise @model.Configuration("only JSONL outputs support a spool")
+    }
+    let destination : &@sink.Sink = match kind {
       "console" => (@sink.Console::new() : &@sink.Sink)
       "jsonl" => {
         let path = text(s, "path")
@@ -133,7 +141,27 @@ pub fn parse(
           raise @model.Configuration("duplicate JSONL destination")
         }
         paths[path] = true
-        (@sink.JsonLines::new(path) : &@sink.Sink)
+        match s.get("spool") {
+          None => (@sink.JsonLines::new(path) : &@sink.Sink)
+          Some(value) => {
+            let options = object(value, [
+              "directory", "max_records", "record_bytes",
+            ])
+            let directory = text(options, "directory")
+            if spool_dirs.contains(directory) {
+              raise @model.Configuration("duplicate spool directory")
+            }
+            spool_dirs[directory] = true
+            let spool = @sink.Spool::new(
+              directory,
+              path,
+              max_records=integer(options, "max_records", 128, 1, 4096),
+              record_bytes=integer(options, "record_bytes", 262144, 1, 1048576),
+            )
+            spools.push(spool)
+            (spool : &@sink.Sink)
+          }
+        }
       }
       _ => raise @model.Configuration("unknown sink type")
     }
@@ -155,11 +183,22 @@ pub fn parse(
   {
     jobs,
     routes,
+    spools,
     duration_ms: integer(root, "duration_ms", 30000, 1, 86400000),
     drain_timeout_ms: integer(root, "drain_timeout_ms", 5000, 1, 60000),
     max_events_per_device: integer(root, "max_events_per_device", 0, 0, 1000000),
     retry: retry(root.get("retry")),
   }
+}
+
+///|
+/// Replay configured JSON Lines journals without starting collectors.
+pub async fn Config::replay(self : Config) -> Int32 {
+  let mut delivered = 0
+  for spool in self.spools {
+    delivered += spool.replay()
+  }
+  delivered
 }
 
 ///|

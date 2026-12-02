@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add opt-in bounded disk buffering and ordered CLI replay for JSON Lines outputs.
+
 - Preserve MQTT and Modbus sessions when a complete reading contains invalid
   data, and report rejected readings separately from connection errors.
 - Add a configurable output drain deadline with drop accounting for pending

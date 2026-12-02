@@ -4,7 +4,7 @@ async fn main {
     let args = @env.args()
     if args.length() == 1 || (args.length() == 2 && args[1] == "--help") {
       @stdio.stdout.write(
-        "MoonEdge 0.1.0\nUsage: moonedge check-config <file> | run <file> | --version\n",
+        "MoonEdge 0.1.0\nUsage: moonedge check-config <file> | run <file> | replay <file> | --version\n",
       )
       return
     }
@@ -12,7 +12,8 @@ async fn main {
       @stdio.stdout.write("moonedge 0.1.0\n")
       return
     }
-    if args.length() != 3 || (args[1] != "run" && args[1] != "check-config") {
+    if args.length() != 3 ||
+      (args[1] != "run" && args[1] != "check-config" && args[1] != "replay") {
       raise @model.Configuration("invalid command arguments")
     }
     let cfg = @config.parse(read_config(args[2]), lookup=@env.get_env_var)
@@ -20,6 +21,13 @@ async fn main {
       @stdio.stdout.write(
         "{\"valid\":true,\"devices\":\{cfg.jobs.length()},\"sinks\":\{cfg.routes.length()}}\n",
       )
+      return
+    }
+    if args[1] == "replay" {
+      let delivered = @async.with_timeout(cfg.drain_timeout_ms, () => {
+        cfg.replay()
+      })
+      @stdio.stdout.write("{\"replayed\":\{delivered}}\n")
       return
     }
     let report = @runtime.run(

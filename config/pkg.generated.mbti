@@ -5,6 +5,7 @@ import {
   "mik1e80/moonedge/buffer",
   "mik1e80/moonedge/router",
   "mik1e80/moonedge/runtime",
+  "mik1e80/moonedge/sink",
 }
 
 // Values
@@ -16,11 +17,13 @@ pub fn parse(String, lookup? : (String) -> String?) -> Config raise
 pub struct Config {
   jobs : Array[@runtime.Job]
   routes : Array[@router.Route]
+  spools : Array[@sink.Spool]
   duration_ms : Int32
   drain_timeout_ms : Int32
   max_events_per_device : Int32
   retry : @buffer.Retry
 }
+pub async fn Config::replay(Self) -> Int32
 
 // Type aliases
 

@@ -26,7 +26,9 @@ or a secure multi-tenant sandbox. Only install trusted custom plugins.
 QoS0 and clean sessions can lose messages during downtime. Queue overflow,
 retry exhaustion, shutdown signals and crashes can also lose data. A failed sink
 write can have partial side effects, so retries may duplicate events or leave a
-partial JSONL record. There is no persistent spool or exactly-once guarantee.
+partial JSONL record. The optional JSONL spool protects accepted records across
+process restarts and can replay them more than once. Use a trusted, dedicated
+spool directory and configure its limit independently of destination log rotation.
 Consumers should use device_id/sequence as run-local diagnostics, not a global
 deduplication key across process restarts. Repeated source messages are retained.
 

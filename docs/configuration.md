@@ -82,6 +82,27 @@ Different route paths must not resolve to the same file; exact duplicate path
 strings are rejected, but filesystem aliases are the operator's responsibility.
 Files are not rotated and disk usage is not bounded by queue capacity.
 
+JSON Lines outputs may opt into an offline journal with a `spool` object.
+Set `directory` to a dedicated, trusted directory outside the output path.
+Its parent must exist. Keep the directory exclusive to one destination.
+`max_records` defaults to 128 (1..4096), and `record_bytes` defaults to 262144
+(1..1048576). Their product may be at most 64 MiB. An interrupted write can
+leave one temporary file of at most `record_bytes`. Keep limits stable while
+old records remain.
+
+The spool syncs and renames each accepted record before attempting to append
+it to the output. Existing records replay in order on new arrivals. When
+the spool is full and cannot replay, new writes fail and follow the route's
+retry policy. With a spool enabled, the route's `delivered` counter means
+accepted by the journal. If a write is canceled or the process stops after
+appending but before acknowledging a record, replay can duplicate it.
+The journal is designed for process restarts. Persistence across sudden power
+loss depends on the filesystem and its handling of renamed directory entries.
+
+Use `moon run cmd/moonedge --target native -- replay examples/config/offline.json`
+to replay without launching collectors. The command uses the configured drain
+timeout and prints the number replayed. See [the offline example](offline.md).
+
 The final stderr report includes device state/received/errors and route
 matched/delivered/failed/retried/dropped. Counters serialize as decimal strings.
 Device `rejected` counts invalid readings discarded on an otherwise usable

@@ -28,7 +28,8 @@ Further items retained from the plan, not silently marked complete:
   and sustained throughput measurements remain outside the focused evidence.
 - Real industrial hardware and additional independent Modbus implementations
   remain validation extensions beyond the original loopback device.
-- Optional offline spool, discovery, extra protocols and video are future work.
+- JSON Lines now supports an opt-in offline spool and CLI replay. See [the offline example](offline.md).
+- Discovery, extra protocols and video remain future work.
 - Official application submission and acceptance are external to this repository.
 
 No artificial source-count padding or empty commits were used. See Git history

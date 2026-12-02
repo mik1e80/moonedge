@@ -1,0 +1,11 @@
+{
+  "duration_ms": 1000,
+  "drain_timeout_ms": 5000,
+  "devices": [{"id":"offline-demo","protocol":"mock","count":2,"interval_ms":1}],
+  "sinks": [{
+    "name":"archive",
+    "type":"jsonl",
+    "path":"out/offline-demo/destination/events.jsonl",
+    "spool":{"directory":"out/offline-demo/spool","max_records":8,"record_bytes":4096}
+  }]
+}

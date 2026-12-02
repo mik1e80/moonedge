@@ -73,7 +73,7 @@ exchange, 100-device concurrency and six-event dual-protocol JSONL delivery.
 ## Boundaries
 
 Version 0.1.0 is a development baseline. Native backend is the supported gateway
-target. No TLS, persistent spool, arbitrary rule scripts, database, broker,
+target. JSON Lines can use an [offline spool](docs/offline.md). No TLS, arbitrary rule scripts, database, broker,
 industrial control, MQTT QoS1/2 ingestion or exactly-once delivery is provided.
 Queue overflow and retry exhaustion can lose data; sink retries can duplicate it.
 Deploy on trusted networks with external transport protection and device ACLs.

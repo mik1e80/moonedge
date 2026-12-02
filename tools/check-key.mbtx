@@ -19,6 +19,7 @@ async fn main {
     ["test", "adapter/modbus/modbus_test.mbt", "--target", "native", "--filter", "interrupted Modbus responses close the connection"],
     ["test", "router/router_test.mbt", "--target", "native"],
     ["test", "config/config_test.mbt", "--target", "native"],
+    ["test", "sink/spool_test.mbt", "--target", "native"],
     ["test", "integration/gateway_test.mbt", "--target", "native"],
     ["test", "integration/recovery_test.mbt", "--target", "native"],
     ["test", "integration/reading_test.mbt", "--target", "native"],

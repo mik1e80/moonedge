@@ -65,7 +65,7 @@ moon run benchmarks/pipeline --target native --release
 输出失败隔离、期限退出和畸形报文。实际命令、结果及未测项目见
 [verification.md](docs/verification.md)。
 
-首版不提供 TLS、持久化离线缓存、MQTT QoS1/2 接入、设备写控制、数据库、
+JSON Lines 可启用[有界离线缓存和重放](docs/offline.md)。首版不提供 TLS、MQTT QoS1/2 接入、设备写控制、数据库、
 Broker 或 Exactly-once 保证。溢出/重试耗尽可能丢数据，输出重试可能重复。
 尚未做长时间稳定性测试或真实工业硬件验证；Mooncakes 发布需要先完成账号登录。
 
