@@ -4,7 +4,8 @@ Development baseline: MoonBit 1.0.0-rc1+3c0520448 (2026-11-26), native target,
 Windows x64/MSVC. CI runs focused native checks on Ubuntu with the latest stable
 toolchain; inspect the Actions run for the exact resolved compiler version.
 
-Dependencies are pinned to async 0.22.5 and moon-mqtt 0.3.17 in `moon.mod`.
+Runtime dependencies are pinned to async 0.22.6, moon-mqtt 0.3.17, and
+MoonDiscover (dnssd) 0.3.0 in `moon.mod`.
 The MQTT dependency uses `#derive`, unsupported by the previously installed
 0.10.17 compiler. Upgrade or use an isolated toolchain before building.
 

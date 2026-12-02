@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Discover advertised MQTT and Modbus TCP endpoints with local DNS-SD.
+
 - Add opt-in bounded disk buffering and ordered CLI replay for JSON Lines outputs.
 
 - Preserve MQTT and Modbus sessions when a complete reading contains invalid

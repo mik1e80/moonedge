@@ -5,7 +5,8 @@ a line-by-line port. Dependencies are downloaded by Moon, not vendored or modifi
 
 | Dependency | Version / license | Use |
 | --- | --- | --- |
-| [moonbitlang/async](https://github.com/moonbitlang/async) | 0.22.5 / Apache-2.0 | TCP, deadlines, structured concurrency, filesystem and automation |
+| [moonbitlang/async](https://github.com/moonbitlang/async) | 0.22.6 / Apache-2.0 | Runtime networking, deadlines, structured concurrency and filesystem. The standalone check script pins 0.22.5. |
+| [MoonDiscover](https://github.com/mik1e80/MoonDiscover) | 0.3.0 / Apache-2.0 | Native DNS-SD browsing and endpoint resolution |
 | [Duckweed/moon-mqtt](https://github.com/Duckweed-yhb/moon-mqtt) | 0.3.17 / MIT, Copyright 2026 Duckweed-yhb | MQTT protocol and ClientCore state machine |
 | [moonbitlang/core](https://github.com/moonbitlang/core) | bundled with toolchain / Apache-2.0 | standard containers, JSON, UTF-8 and environment |
 

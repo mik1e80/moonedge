@@ -20,6 +20,7 @@ async fn main {
     ["test", "router/router_test.mbt", "--target", "native"],
     ["test", "config/config_test.mbt", "--target", "native"],
     ["test", "sink/spool_test.mbt", "--target", "native"],
+    ["test", "discovery/discovery_test.mbt", "--target", "native"],
     ["test", "integration/gateway_test.mbt", "--target", "native"],
     ["test", "integration/recovery_test.mbt", "--target", "native"],
     ["test", "integration/reading_test.mbt", "--target", "native"],

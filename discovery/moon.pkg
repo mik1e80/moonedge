@@ -1,0 +1,13 @@
+supported_targets = "native"
+
+import {
+  "mik1e80/moonedge/model",
+  "mik1e80/dnssd/src/model" @dnsname,
+  "mik1e80/dnssd/src/engine",
+  "mik1e80/dnssd/src/native",
+  "moonbitlang/async/socket",
+}
+
+import {
+  "mik1e80/dnssd/src/wire",
+} for "test"

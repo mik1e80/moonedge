@@ -26,6 +26,9 @@ moon run examples/multi_protocol --target native
 
 ## 配置运行
 
+可先用 `discover` 查看本地网络上主动广播服务的设备。命令需要指定本机
+IPv4 接口和协议，只输出候选设备，供人工确认。[设备发现说明](docs/discovery.md)
+
 ```text
 moon run cmd/moonedge --target native -- check-config examples/config/basic.json
 moon run cmd/moonedge --target native -- run examples/config/basic.json

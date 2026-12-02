@@ -4,12 +4,29 @@ async fn main {
     let args = @env.args()
     if args.length() == 1 || (args.length() == 2 && args[1] == "--help") {
       @stdio.stdout.write(
-        "MoonEdge 0.1.0\nUsage: moonedge check-config <file> | run <file> | replay <file> | --version\n",
+        "MoonEdge 0.1.0\nUsage: moonedge check-config <file> | run <file> | replay <file> | discover <interface-ipv4> <protocol> [duration-ms] | --version\n",
       )
       return
     }
     if args.length() == 2 && args[1] == "--version" {
       @stdio.stdout.write("moonedge 0.1.0\n")
+      return
+    }
+    if args[1] == "discover" {
+      if args.length() < 4 || args.length() > 5 {
+        raise @model.Configuration("invalid discovery arguments")
+      }
+      let duration_ms = if args.length() == 5 {
+        @string.parse_int(args[4]) catch {
+          _ => raise @model.Configuration("invalid discovery duration")
+        }
+      } else {
+        3000
+      }
+      let candidates = @discovery.browse(args[2], args[3], duration_ms~)
+      @stdio.stdout.write(
+        Json::array(candidates.map(c => c.json())).stringify() + "\n",
+      )
       return
     }
     if args.length() != 3 ||

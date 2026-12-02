@@ -13,6 +13,7 @@ description = "MoonBit multi-protocol edge data collection and processing framew
 preferred_target = "native"
 
 import {
-  "moonbitlang/async@0.22.5",
+  "moonbitlang/async@0.22.6",
   "Duckweed/moon-mqtt@0.3.17",
+  "mik1e80/dnssd@0.3.0",
 }

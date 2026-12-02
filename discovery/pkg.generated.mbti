@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mik1e80/moonedge/discovery"
+
+import {
+  "mik1e80/dnssd/src/engine",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn browse(String, String, duration_ms? : Int32) -> Array[Candidate]
+
+pub fn candidates(Array[@engine.ServiceSnapshot], String) -> Array[Candidate] raise
+
+// Errors
+
+// Types and methods
+pub(all) struct Candidate {
+  protocol : String
+  instance : String
+  host : String
+  port : Int32
+}
+pub fn Candidate::json(Self) -> @json.Json
+
+// Type aliases
+
+// Traits
