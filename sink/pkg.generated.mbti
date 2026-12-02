@@ -29,6 +29,16 @@ pub fn Memory::new(capacity? : Int32) -> Self raise
 pub fn Memory::snapshot(Self) -> Array[@model.Event]
 pub impl Sink for Memory
 
+pub struct Spool {
+  directory : String
+  output : String
+  max_records : Int32
+  record_bytes : Int32
+}
+pub fn Spool::new(String, String, max_records? : Int32, record_bytes? : Int32) -> Self raise
+pub async fn Spool::replay(Self) -> Int32
+pub impl Sink for Spool
+
 // Type aliases
 
 // Traits

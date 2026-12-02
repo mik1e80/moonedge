@@ -2,4 +2,7 @@ import {
   "mik1e80/moonedge/model",
   "moonbitlang/async/fs",
   "moonbitlang/async/stdio",
+  "moonbitlang/async",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
 }
