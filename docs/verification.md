@@ -47,6 +47,23 @@ A separate MoonBit project installed `mik1e80/moonedge@0.1.0` from the registry
 and ran a native program that used the package's configuration parser.
 [Release tracking issue](https://github.com/mik1e80/moonedge/issues/12)
 
+## Single-device Modbus TCP simulation
+
+On 2026-12-02, the native example started one simulated Modbus TCP device on a
+local loopback connection and collected three readings.
+
+```text
+moon run examples/modbus_sensor --target native
+```
+
+The `modbus-sensor` device emitted 25, 26 and 27 °C with quality `good` and
+sequence numbers 1–3. The device reported three received readings, zero errors
+and zero rejections. The memory and console outputs each delivered all three
+events with zero failures, retries or drops.
+
+Physical device validation remains pending.
+[Hardware validation procedure](modbus-hardware-validation.md)
+
 ## Continuous operation spot check
 
 ```text
