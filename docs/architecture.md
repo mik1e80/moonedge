@@ -38,7 +38,9 @@ on pop. Capacity controls event count; maximum input frame and field limits
 control typical event size. Queue-full policies explicitly drop newest or oldest.
 
 Duration expiry cancels only collection first. Deferred adapter cleanup closes
-connections, then routes are closed to producers and drained before return.
+connections, then routes are closed to producers and share one drain deadline.
+The runtime cancels unfinished sink workers when that deadline elapses. Pending
+and in-flight events without a terminal delivery result count as dropped.
 Process-wide cancellation may interrupt draining; all resources still clean up.
 Retries require cooperative async sinks and may repeat partial side effects.
 

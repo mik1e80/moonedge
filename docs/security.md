@@ -12,8 +12,8 @@
   credentials, configuration or payloads are echoed on error paths.
 - Credentials are environment references; config has no inline password field.
   Source tests use synthetic secrets and original synthetic protocol fixtures.
-- Async cancellation invokes deferred socket/file cleanup. Duration expiry drains
-  finite output queues; process signals can interrupt this drain.
+- Async cancellation invokes deferred socket/file cleanup. Duration expiry
+  starts a bounded output drain. Process signals may interrupt the drain.
 
 Residual operational responsibilities:
 

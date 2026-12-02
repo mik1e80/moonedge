@@ -44,3 +44,49 @@ async test "offline device is isolated from healthy collector" {
   assert_eq(report.devices[0].errors, 2L)
   assert_true(report.devices[0].status == @adapter.Stopped)
 }
+
+///|
+struct BlockedOutput {
+  mut writes : Int32
+  mut closed : Bool
+}
+
+///|
+impl @sink.Sink for BlockedOutput with fn write(self, _event) {
+  self.writes += 1
+  @async.sleep(30000)
+}
+
+///|
+impl @sink.Sink for BlockedOutput with fn close(self) {
+  self.closed = true
+}
+
+///|
+async test "drain deadline counts interrupted and queued deliveries" {
+  @async.with_timeout(2000, () => {
+    let blocked = BlockedOutput::{ writes: 0, closed: false, }
+    let memory = @sink.Memory::new()
+    let slow = @router.Route::new("slow", blocked, timeout_ms=30000)
+    let fast = @router.Route::new("fast", memory)
+    let report = @runtime.run(
+      [
+        {
+          input: @adapter.Mock::new("device", count=3, interval_ms=1),
+          source: @model.Mock,
+          processor: @runtime.Pipeline::new(),
+        },
+      ],
+      [slow, fast],
+      duration_ms=1000,
+      drain_timeout_ms=50,
+    )
+    assert_eq(blocked.writes, 1)
+    assert_true(blocked.closed)
+    assert_eq(slow.pending(), 0)
+    assert_eq(report.routes["slow"].dropped, 3L)
+    assert_eq(report.routes["slow"].failed, 0L)
+    assert_eq(report.routes["slow"].retried, 0L)
+    assert_eq(report.routes["fast"].delivered, 3L)
+  })
+}

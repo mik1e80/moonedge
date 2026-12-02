@@ -3,6 +3,7 @@ pub struct Config {
   jobs : Array[@runtime.Job]
   routes : Array[@router.Route]
   duration_ms : Int32
+  drain_timeout_ms : Int32
   max_events_per_device : Int32
   retry : @buffer.Retry
 }
@@ -21,7 +22,8 @@ pub fn parse(
     _ => raise @model.Configuration("invalid JSON configuration")
   }
   let root = object(value, [
-    "devices", "sinks", "duration_ms", "max_events_per_device", "retry",
+    "devices", "sinks", "duration_ms", "drain_timeout_ms", "max_events_per_device",
+    "retry",
   ])
   let device_values = items(root, "devices", 256)
   let sink_values = items(root, "sinks", 64)
@@ -153,6 +155,7 @@ pub fn parse(
     jobs,
     routes,
     duration_ms: integer(root, "duration_ms", 30000, 1, 86400000),
+    drain_timeout_ms: integer(root, "drain_timeout_ms", 5000, 1, 60000),
     max_events_per_device: integer(root, "max_events_per_device", 0, 0, 1000000),
     retry: retry(root.get("retry")),
   }

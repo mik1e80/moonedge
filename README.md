@@ -36,7 +36,8 @@ moon run cmd/moonedge --target native -- run examples/config/basic.json
 Events go to stdout or configured JSON Lines files; the final device/route report
 goes to stderr. Runs end at `duration_ms` (default 30 seconds) or when all sources
 are exhausted. Duration expiry cancels collection, closes sockets and drains
-accepted output queues. Ctrl+C uses the async runtime's resource cleanup; queued
+accepted output queues within `drain_timeout_ms` (default 5 seconds). Entries
+still queued or in flight at the deadline count as drops. Ctrl+C uses the async runtime's resource cleanup; queued
 delivery during process cancellation is not guaranteed.
 
 For external services, use [MQTT](examples/config/mqtt.json) or

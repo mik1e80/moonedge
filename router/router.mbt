@@ -101,6 +101,17 @@ pub async fn Route::run(self : Route) -> Unit {
   }
   self.started = true
   defer self.destination.close()
+  defer {
+    self.finish()
+    while self.queue.pop() is Some(_) {
+      ()
+    }
+    // Every matched event must have a terminal outcome, including the one
+    // removed from the queue when cancellation interrupted a write or retry.
+    self.counters.dropped = self.counters.matched -
+      self.counters.delivered -
+      self.counters.failed
+  }
   for ;; {
     match self.queue.pop() {
       None => {
@@ -117,7 +128,12 @@ pub async fn Route::run(self : Route) -> Unit {
             })
             true
           } catch {
-            _ => false
+            error => {
+              if @async.is_being_cancelled() {
+                raise error
+              }
+              false
+            }
           }
           if succeeded {
             self.counters.delivered += 1L

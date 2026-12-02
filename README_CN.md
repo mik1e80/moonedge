@@ -33,7 +33,8 @@ moon run cmd/moonedge --target native -- run examples/config/basic.json
 
 `check-config` 在连接设备前验证配置；`run` 启动采集。
 标准输出用于事件，标准错误用于最终统计或脱敏错误分类。
-配置 `duration_ms` 到期后关闭采集连接并排空已接受的输出队列；
+配置 `duration_ms` 到期后关闭采集连接，并在 `drain_timeout_ms` 内排空输出队列。
+排空期限默认 5 秒，超时后待处理和正在投递的事件计为丢弃。
 默认运行 30 秒，最长单次 24 小时。Ctrl+C 会触发资源清理，取消过程中的
 排队数据不保证投递。输出文件父目录应预先建立。
 

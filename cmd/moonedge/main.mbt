@@ -26,6 +26,7 @@ async fn main {
       cfg.jobs,
       cfg.routes,
       duration_ms=cfg.duration_ms,
+      drain_timeout_ms=cfg.drain_timeout_ms,
       max_events_per_device=cfg.max_events_per_device,
       retry=cfg.retry,
     )

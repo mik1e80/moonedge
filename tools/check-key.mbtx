@@ -21,6 +21,7 @@ async fn main {
     ["test", "integration/gateway_test.mbt", "--target", "native"],
     ["test", "integration/recovery_test.mbt", "--target", "native"],
     ["test", "integration/reading_test.mbt", "--target", "native"],
+    ["test", "runtime/runtime_test.mbt", "--target", "native", "--filter", "drain deadline counts interrupted and queued deliveries"],
     ["run", "cmd/moonedge", "--target", "native", "--", "check-config", "examples/config/basic.json"],
     ["run", "examples/multi_protocol", "--target", "native"],
   ]

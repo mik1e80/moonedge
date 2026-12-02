@@ -98,11 +98,13 @@ async fn collect(
 
 ///|
 /// Structured concurrency: collection cancellation closes every adapter, then
-/// output workers drain finite queues. Retry budget is per device for this run.
+/// output workers have a shared drain deadline. Unfinished deliveries count as
+/// drops. Retry budget is per device for this run.
 pub async fn run(
   jobs : Array[Job],
   routes : Array[@router.Route],
   duration_ms~ : Int32 = 30000,
+  drain_timeout_ms~ : Int32 = 5000,
   max_events_per_device~ : Int32 = 0,
   retry~ : @buffer.Retry = {
     max_retries: 3,
@@ -117,6 +119,8 @@ pub async fn run(
     routes.length() > 64 ||
     duration_ms < 1 ||
     duration_ms > 86400000 ||
+    drain_timeout_ms < 1 ||
+    drain_timeout_ms > 60000 ||
     max_events_per_device < 0 {
     raise @model.Configuration("invalid runtime limits")
   }
@@ -133,9 +137,7 @@ pub async fn run(
   }
   let counts = Counts::{ processed: 0L, filtered: 0L, errors: 0L, }
   @async.with_task_group(outputs => {
-    for route in routes {
-      outputs.spawn_bg(() => route.run())
-    }
+    let workers = routes.map(route => outputs.spawn(() => route.run()))
     defer (for route in routes {
       route.finish()
     })
@@ -152,6 +154,19 @@ pub async fn run(
         })
       }),
     )
+    for route in routes {
+      route.finish()
+    }
+    if @async.with_timeout_opt(drain_timeout_ms, () => {
+        for worker in workers {
+          worker.wait()
+        }
+      })
+      is None {
+      for worker in workers {
+        worker.cancel()
+      }
+    }
   })
   let devices = jobs.map(job => {
     let device = registry.get(job.input.id()).unwrap()

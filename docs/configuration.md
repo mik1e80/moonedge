@@ -15,6 +15,10 @@ budget: `max_retries` (0..20, default 3), `initial_ms` (default 100),
 `maximum_ms` (default 2000, <=60000 and >=initial). Initial attempt is additional
 to retries. Backoff doubles to the cap; no infinite retry loop.
 
+`drain_timeout_ms` defaults to 5000 and accepts 1..60000. Once collection stops,
+all sinks share this time to finish delivery. At the deadline the gateway
+cancels unfinished writes and counts undelivered events as drops.
+
 ## Devices
 
 Common keys: `id`, `protocol`, `pipeline`. IDs use letters/digits/dot/dash/underscore,

@@ -12,7 +12,7 @@ import {
 }
 
 // Values
-pub async fn run(Array[Job], Array[@router.Route], duration_ms? : Int32, max_events_per_device? : Int32, retry? : @buffer.Retry) -> Report
+pub async fn run(Array[Job], Array[@router.Route], duration_ms? : Int32, drain_timeout_ms? : Int32, max_events_per_device? : Int32, retry? : @buffer.Retry) -> Report
 
 // Errors
 
