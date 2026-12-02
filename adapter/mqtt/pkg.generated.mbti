@@ -22,6 +22,8 @@ pub struct Mqtt {
   topic : String
   timeout_ms : Int32
   max_frame : Int32
+  heartbeat_ms : Int32
+  mut heartbeat_deadline : Int64
   opts : @protocol.ConnectPacket
   mut tcp : @socket.Tcp?
   mut core : @core.ClientCore?
@@ -31,7 +33,7 @@ pub struct Mqtt {
 pub fn Mqtt::close(Self) -> Unit
 pub async fn Mqtt::connect(Self) -> Unit
 pub fn Mqtt::id(Self) -> String
-pub fn Mqtt::new(String, String, Int32, String, timeout_ms? : Int32, max_frame? : Int32, username? : String, password? : String) -> Self raise
+pub fn Mqtt::new(String, String, Int32, String, timeout_ms? : Int32, max_frame? : Int32, keep_alive_s? : Int32, username? : String, password? : String) -> Self raise
 pub async fn Mqtt::next(Self) -> @model.Event?
 pub impl @adapter.Adapter for Mqtt
 

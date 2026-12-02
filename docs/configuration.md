@@ -26,6 +26,7 @@ Common keys: `id`, `protocol`, `pipeline`. IDs use letters/digits/dot/dash/under
 
 - Mock: `count` (default 10), `interval_ms` (default 10).
 - MQTT: `host`, `port` (1883), `topic`, `timeout_ms` (3000), `max_frame` (65536),
+  `keep_alive_s` (30, accepts 1..65535),
   optional `username_env` and `password_env`. Topic filters are validated by the
   upstream codec. A password requires a username. Referenced environment
   variables must be set, <=1024 characters. No literal password key is accepted.

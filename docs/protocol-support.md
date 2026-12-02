@@ -16,7 +16,10 @@ Repeated application measurements are retained, not globally deduplicated.
 
 The broker may send a retained PUBLISH before SUBACK (MQTT section 3.8.4).
 Up to 64 such normalized events are buffered with an overall SUBACK deadline.
-Idle reads trigger PINGREQ after ten seconds; missing responses cause reconnect.
+The client schedules PINGREQ after one third of `keep_alive_s` (ten seconds by
+default), even while deliveries continue. The PINGRESP deadline is the smaller
+of that interval and `timeout_ms`. A missed response closes the session so the
+runtime can reconnect.
 Any timeout after a partial frame closes the socket to avoid stream desynchronization.
 
 Modbus validates MBAP transaction, protocol=0, unit, declared size, function and

@@ -35,7 +35,7 @@ pub fn parse(
     let d = object(value, [
       "id", "protocol", "host", "port", "topic", "timeout_ms", "max_frame", "username_env",
       "password_env", "unit", "function", "address", "count", "interval_ms", "fields",
-      "pipeline",
+      "pipeline", "keep_alive_s",
     ])
     let id = text(d, "id")
     identifier(id)
@@ -65,6 +65,7 @@ pub fn parse(
           text(d, "topic"),
           timeout_ms~,
           max_frame=integer(d, "max_frame", 65536, 32, 65536),
+          keep_alive_s=integer(d, "keep_alive_s", 30, 1, 65535),
           username?,
           password?,
         )

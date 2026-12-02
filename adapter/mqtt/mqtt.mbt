@@ -6,6 +6,8 @@ pub struct Mqtt {
   topic : String
   timeout_ms : Int32
   max_frame : Int32
+  heartbeat_ms : Int32
+  mut heartbeat_deadline : Int64
   opts : @mqttproto.ConnectPacket
   mut tcp : @socket.Tcp?
   mut core : @mqttcore.ClientCore?
@@ -21,6 +23,7 @@ pub fn Mqtt::new(
   topic : String,
   timeout_ms~ : Int32 = 3000,
   max_frame~ : Int32 = 65536,
+  keep_alive_s~ : Int32 = 30,
   username? : String,
   password? : String,
 ) -> Mqtt raise {
@@ -32,6 +35,8 @@ pub fn Mqtt::new(
     timeout_ms <= 0 ||
     max_frame < 32 ||
     max_frame > 65536 ||
+    keep_alive_s < 1 ||
+    keep_alive_s > 65535 ||
     !@mqttproto.is_valid_topic_filter(topic) {
     raise @model.Configuration("invalid MQTT settings")
   }
@@ -39,7 +44,7 @@ pub fn Mqtt::new(
     raise @model.Configuration("MQTT password needs username")
   }
   let mut opts = @mqttproto.ConnectPacket::new("moonedge-" + id)
-    .with_keep_alive(30)
+    .with_keep_alive(keep_alive_s)
     .with_clean_session(true)
   if username is Some(user) {
     opts = opts.with_auth(user, @mqttproto.utf8_encode(password.unwrap_or("")))
@@ -51,6 +56,8 @@ pub fn Mqtt::new(
     topic,
     timeout_ms,
     max_frame,
+    heartbeat_ms: keep_alive_s * 1000 / 3,
+    heartbeat_deadline: 0L,
     opts,
     tcp: None,
     core: None,
@@ -171,6 +178,7 @@ pub impl @adapter.Adapter for Mqtt with fn connect(self) {
     }
   })
   self.core = Some(core)
+  self.heartbeat_deadline = @async.now() + self.heartbeat_ms.to_int64()
 }
 
 ///|
@@ -191,29 +199,36 @@ async fn Mqtt::read_next(self : Mqtt) -> Result[@model.Event, Unit] {
     return event
   }
   for ;; {
-    // Idle timeout closes/reconnects; keepalive is actively driven with PINGREQ.
-    // Peek by reading exactly the first byte; only an empty idle read is cancelled.
-    let first = @async.with_timeout_opt(10000, () => tcp.read_exactly(1))
-    let raw = match first {
-      Some(head) =>
-        // packet() expects a header; use the existing stream buffer via a small
-        // dedicated body reader below, keeping the first byte intact.
-        read_after_header(
-          tcp,
-          head[0].to_int(),
-          self.timeout_ms,
-          self.max_frame,
-        )
-      None => {
-        if core.pending_pings() > 0 {
-          raise @model.Protocol("MQTT heartbeat timeout")
-        }
-        send(tcp, core.pingreq(), self.timeout_ms)
-        packet(tcp, self.timeout_ms, self.max_frame)
-      }
+    // Inbound traffic does not reset an outbound keepalive deadline.
+    let remaining = self.heartbeat_deadline - @async.now()
+    let first = if remaining <= 0L {
+      None
+    } else {
+      let wait_ms = remaining.min(self.heartbeat_ms.to_int64()).to_int()
+      @async.with_timeout_opt(wait_ms, () => tcp.read_exactly(1))
     }
+    guard first is Some(head) else {
+      if core.pending_pings() > 0 {
+        raise @model.Protocol("MQTT heartbeat timeout")
+      }
+      send(tcp, core.pingreq(), self.timeout_ms.min(self.heartbeat_ms))
+      self.heartbeat_deadline = @async.now() +
+        self.timeout_ms.min(self.heartbeat_ms).to_int64()
+      continue
+    }
+    // Once a header arrives, an interrupted packet is fatal to the stream.
+    let raw = read_after_header(
+      tcp,
+      head[0].to_int(),
+      self.timeout_ms.min(self.heartbeat_ms),
+      self.max_frame,
+    )
+    let awaiting_ping = core.pending_pings() > 0
     let (events, outgoing) = core.feed(raw)
     check_events(events)
+    if awaiting_ping && core.pending_pings() == 0 {
+      self.heartbeat_deadline = @async.now() + self.heartbeat_ms.to_int64()
+    }
     for event in events {
       if event is @mqttcore.CoreEvent::PublishReceived(p) {
         let event = self.decode(p)

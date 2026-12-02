@@ -13,6 +13,7 @@ async fn main {
     ["fmt", "--check"],
     ["build", "--target", "native"],
     ["test", "adapter/mqtt/mqtt_test.mbt", "--target", "native"],
+    ["test", "adapter/mqtt/keepalive_test.mbt", "--target", "native"],
     ["test", "adapter/mqtt/rejection_test.mbt", "--target", "native"],
     ["test", "adapter/modbus/boundary_test.mbt", "--target", "native"],
     ["test", "adapter/modbus/modbus_test.mbt", "--target", "native", "--filter", "interrupted Modbus responses close the connection"],

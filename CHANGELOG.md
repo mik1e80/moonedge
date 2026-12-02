@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Preserve MQTT and Modbus sessions when a complete reading contains invalid
+  data, and report rejected readings separately from connection errors.
+- Add a configurable output drain deadline with drop accounting for pending
+  and interrupted deliveries.
+- Send MQTT keepalive during continuous inbound traffic and detect missed
+  PINGRESP even while the broker keeps publishing.
+
 ## 0.1.0 — 2026-12-01 development baseline
 
 - Native async MQTT QoS0 and read-only Modbus TCP adapters with protocol limits.
